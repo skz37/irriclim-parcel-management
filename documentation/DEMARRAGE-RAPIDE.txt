@@ -1,0 +1,174 @@
+═══════════════════════════════════════════════════════════════════
+  IRRICLIM - GESTION DES PARCELLES - DÉMARRAGE RAPIDE 🗺️🌱
+═══════════════════════════════════════════════════════════════════
+
+📦 ÉTAPE 1 : VÉRIFIER NODE.JS
+───────────────────────────────────────────────────────────────────
+Ouvrez un terminal et tapez :
+  node --version
+
+Si vous voyez "v18.x.x" ou similaire → Parfait ! ✅
+Sinon → Installez Node.js depuis https://nodejs.org
+
+
+🔧 ÉTAPE 2 : OUVRIR DANS VS CODE
+───────────────────────────────────────────────────────────────────
+1. Décompressez le dossier ZIP
+2. Ouvrez Visual Studio Code
+3. Fichier → Ouvrir le dossier
+4. Sélectionnez le dossier "irriclim-parcel-management"
+
+
+📥 ÉTAPE 3 : INSTALLER LES DÉPENDANCES
+───────────────────────────────────────────────────────────────────
+Dans VS Code, ouvrez le terminal :
+  Windows/Linux : Ctrl + ù
+  Mac : Cmd + ù
+
+Puis tapez cette commande :
+  npm install
+
+Attendez 1-2 minutes... ⏳
+
+
+🚀 ÉTAPE 4 : LANCER L'APPLICATION
+───────────────────────────────────────────────────────────────────
+Dans le terminal, tapez :
+  npm run dev
+
+L'application s'ouvrira automatiquement dans votre navigateur !
+Adresse : http://localhost:3000
+
+
+✅ C'EST TOUT ! 
+───────────────────────────────────────────────────────────────────
+Vous devriez maintenant voir l'interface de gestion des parcelles !
+
+
+═══════════════════════════════════════════════════════════════════
+  ✨ FONCTIONNALITÉS DISPONIBLES ✨
+═══════════════════════════════════════════════════════════════════
+
+📊 TABLEAU DE BORD
+  ✅ Total des parcelles
+  ✅ Parcelles actives
+  ✅ Surface totale (hectares)
+  ✅ Consommation d'eau (m³)
+
+🗺️ GESTION DES PARCELLES
+  ✅ Vue Grille : Cartes détaillées
+  ✅ Vue Carte : Interface cartographique
+  ✅ Toggle entre les deux vues
+
+📝 INFORMATIONS PAR PARCELLE
+  ✅ Nom et statut
+  ✅ Surface et localisation
+  ✅ Type de sol
+  ✅ Système d'irrigation
+  ✅ Cultures avec badges colorés
+  ✅ Consommation d'eau
+  ✅ Date dernière irrigation
+
+📡 CAPTEURS TEMPS RÉEL
+  ✅ Humidité ambiante (%)
+  ✅ Température (°C)
+  ✅ Humidité du sol (%)
+
+🔍 RECHERCHE & FILTRES
+  ✅ Recherche par nom/adresse
+  ✅ Filtrage par statut
+
+➕ ACTIONS DISPONIBLES
+  ✅ Ajouter une parcelle
+  ✅ Modifier une parcelle
+  ✅ Supprimer une parcelle
+  ✅ Personnaliser la couleur
+
+🎨 DESIGN
+  ✅ Palette IrriClim
+  ✅ Animations fluides
+  ✅ Responsive (mobile + desktop)
+  ✅ Effets glassmorphisme
+
+
+═══════════════════════════════════════════════════════════════════
+  🗺️ DONNÉES INCLUSES
+═══════════════════════════════════════════════════════════════════
+
+4 parcelles d'exemple :
+
+1️⃣ Parcelle A1 - 5.2 ha
+   Sol argileux | Goutte à goutte
+   Tomates, Poivrons | Active
+
+2️⃣ Parcelle B2 - 3.8 ha
+   Sol limoneux | Aspersion
+   Maïs | Active
+
+3️⃣ Parcelle C3 - 7.5 ha
+   Sol sableux | Pivot central
+   Blé, Orge | En repos
+
+4️⃣ Parcelle D4 - 4.5 ha
+   Sol argileux | Goutte à goutte
+   Fraises | Active
+
+
+═══════════════════════════════════════════════════════════════════
+  🛑 POUR ARRÊTER L'APPLICATION
+═══════════════════════════════════════════════════════════════════
+
+Dans le terminal : Ctrl + C (ou Cmd + C sur Mac)
+
+
+═══════════════════════════════════════════════════════════════════
+  🔄 POUR RELANCER L'APPLICATION
+═══════════════════════════════════════════════════════════════════
+
+  npm run dev
+
+
+═══════════════════════════════════════════════════════════════════
+  ❓ PROBLÈMES COURANTS
+═══════════════════════════════════════════════════════════════════
+
+PROBLÈME : "npm: command not found"
+SOLUTION : Installez Node.js (voir ÉTAPE 1)
+
+PROBLÈME : Erreur pendant npm install
+SOLUTION : 
+  1. Supprimez le dossier "node_modules"
+  2. Retapez : npm install
+
+PROBLÈME : Le port 3000 est utilisé
+SOLUTION : Vite utilisera automatiquement le port 3001
+
+PROBLÈME : Les styles ne s'affichent pas
+SOLUTION :
+  npm install -D tailwindcss postcss autoprefixer
+  npm run dev
+
+
+═══════════════════════════════════════════════════════════════════
+  📖 DOCUMENTATION COMPLÈTE
+═══════════════════════════════════════════════════════════════════
+
+Pour plus d'informations détaillées :
+→ Consultez le fichier README.md
+
+
+═══════════════════════════════════════════════════════════════════
+  🎯 PROCHAINES ÉTAPES SUGGÉRÉES
+═══════════════════════════════════════════════════════════════════
+
+1. Intégrer une vraie carte (Leaflet, Mapbox)
+2. Connecter à votre API backend
+3. Ajouter l'upload de photos de parcelles
+4. Créer un historique des modifications
+5. Ajouter des alertes automatiques
+6. Intégrer la météo en temps réel
+
+
+═══════════════════════════════════════════════════════════════════
+  Développé avec ❤️ pour IrriClim 🗺️🌱
+═══════════════════════════════════════════════════════════════════

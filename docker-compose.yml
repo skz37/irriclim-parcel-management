@@ -1,0 +1,79 @@
+# ═══════════════════════════════════════════════
+# IrriClim — Docker Compose
+# Démarre : PostgreSQL, Redis, Kong, Parcel Service
+# ═══════════════════════════════════════════════
+
+version: '3.8'
+
+services:
+  # ── 🐘 PostgreSQL ──
+  postgres:
+    image: postgres:16
+    container_name: irriclim-postgres
+    environment:
+      POSTGRES_USER: irriclim
+      POSTGRES_PASSWORD: irriclim_pwd
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U irriclim"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── 🔴 Redis (cache + rate limiting) ──
+  redis:
+    image: redis:7-alpine
+    container_name: irriclim-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── 🦍 Kong API Gateway ──
+  kong:
+    image: kong:3.6
+    container_name: irriclim-kong
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001
+    ports:
+      - "8000:8000"    # Proxy (frontends appellent ici)
+      - "8001:8001"    # Admin API
+    volumes:
+      - ./kong/kong.yml:/etc/kong/kong.yml
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # ── 🌱 Parcel Service (Abdessamad — Spring Boot :8081) ──
+  parcel-service:
+    build: ./parcel-service
+    container_name: irriclim-parcel-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/parcels_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:

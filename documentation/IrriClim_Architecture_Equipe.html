@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>IrriClim — Architecture & Répartition des Tâches</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1a1a2e;
+            background: #fff;
+            line-height: 1.6;
+            padding: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        @media print {
+            body {
+                padding: 20px;
+                font-size: 11px;
+            }
+
+            .page-break {
+                page-break-before: always;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            h2 {
+                font-size: 16px;
+            }
+
+            h3 {
+                font-size: 13px;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #10b981, #0d9488, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0d9488;
+            margin: 30px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #d1fae5;
+        }
+
+        h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin: 18px 0 8px;
+        }
+
+        p,
+        li {
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:nth-child(even) {
+            background: #f0fdfa;
+        }
+
+        .member-card {
+            border: 2px solid #d1fae5;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            background: #f0fdfa;
+        }
+
+        .member-card h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .badge-green {
+            background: #10b981;
+        }
+
+        .badge-purple {
+            background: #8b5cf6;
+        }
+
+        .badge-blue {
+            background: #3b82f6;
+        }
+
+        .badge-orange {
+            background: #f59e0b;
+        }
+
+        .badge-red {
+            background: #ef4444;
+        }
+
+        .badge-teal {
+            background: #0d9488;
+        }
+
+        .badge-cyan {
+            background: #06b6d4;
+        }
+
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: 'Consolas', monospace;
+        }
+
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 11px;
+            margin: 10px 0;
+            font-family: 'Consolas', monospace;
+            line-height: 1.5;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        .important-box {
+            background: #fce7f3;
+            border-left: 4px solid #ef4444;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        ol {
+            padding-left: 20px;
+        }
+
+        .tree {
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .checklist li {
+            padding: 4px 0;
+        }
+
+        .checklist li::before {
+            content: "☐ ";
+            font-size: 14px;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f0fdfa;
+            border-radius: 12px;
+            border: 2px solid #d1fae5;
+            font-size: 12px;
+        }
+
+        .arch-diagram {
+            text-align: center;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .flow-box {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 12px;
+            margin: 4px;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========== PAGE 1 : COUVERTURE ========== -->
+    <div style="text-align: center; padding: 60px 0 40px;">
+        <h1 style="font-size: 42px; margin-bottom: 10px;">🌿 IrriClim</h1>
+        <p style="font-size: 20px; color: #0d9488; font-weight: 700; margin-bottom: 8px;">
+            Système Intelligent de Gestion d'Irrigation
+        </p>
+        <p style="font-size: 14px; color: #6b7280; margin-bottom: 40px;">
+            Architecture Microservices & Répartition des Tâches
+        </p>
+
+        <div class="header-info" style="text-align: left;">
+            <div><strong>Projet :</strong> IrriClim</div>
+            <div><strong>Date :</strong> 24 Février 2026</div>
+            <div><strong>Version :</strong> 1.0</div>
+            <div><strong>Équipe :</strong> 4 membres</div>
+        </div>
+
+        <table>
+            <tr>
+                <th>Membre</th>
+                <th>Service</th>
+                <th>Technologie</th>
+                <th>Port Backend / Frontend</th>
+            </tr>
+            <tr>
+                <td><strong>👨‍💻 Abdessamad</strong></td>
+                <td>Parcel Service + Parcel Frontend</td>
+                <td>Spring Boot + React</td>
+                <td><code>8081</code> / <code>3001</code></td>
+            </tr>
+            <tr>
+                <td><strong>👩‍💻 Amal</strong></td>
+                <td>Culture Service + Culture Frontend</td>
+                <td>Spring Boot + React</td>
+                <td><code>8082</code> / <code>3002</code></td>
+            </tr>
+            <tr>
+                <td><strong>👨‍💻 Youssef</strong></td>
+                <td>Auth Service + Auth Frontend</td>
+                <td>Symfony + React</td>
+                <td><code>8083</code> / <code>3003</code></td>
+            </tr>
+            <tr>
+                <td><strong>👨‍💻 Oussama</strong></td>
+                <td>AI Service + AI Frontend + Python Model</td>
+                <td>Spring Boot + React + Python</td>
+                <td><code>8084</code> / <code>3004</code> / <code>5000</code></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ========== PAGE 2 : ARCHITECTURE ========== -->
+    <div class="page-break"></div>
+
+    <h2>1. Architecture Globale</h2>
+
+    <div class="arch-diagram">
+        <p style="font-weight:900; font-size:14px; margin-bottom:15px;">Vue d'ensemble des microservices</p>
+
+        <div style="margin-bottom: 15px;">
+            <span class="flow-box" style="background:#10b981;">🖥️ Parcel Front :3001</span>
+            <span class="flow-box" style="background:#8b5cf6;">🖥️ Culture Front :3002</span>
+            <span class="flow-box" style="background:#ef4444;">🖥️ Auth Front :3003</span>
+            <span class="flow-box" style="background:#f59e0b;">🖥️ AI Front :3004</span>
+        </div>
+        <div style="font-size:20px; color:#9ca3af;">↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; ↓</div>
+        <div style="margin: 10px 0;">
+            <span class="flow-box" style="background:#1e293b; font-size:13px;">🦍 Kong API Gateway :8000</span>
+        </div>
+        <div style="font-size:11px; color:#9ca3af; margin:4px 0;">JWT validation • Rate limiting • Routing • Logging
+        </div>
+        <div style="font-size:20px; color:#9ca3af;">↙ &nbsp; ↓ &nbsp; ↓ &nbsp; ↓ &nbsp; ↓ &nbsp; ↘</div>
+        <div style="margin: 10px 0;">
+            <span class="flow-box" style="background:#10b981;">🌱 Parcel :8081</span>
+            <span class="flow-box" style="background:#8b5cf6;">🌾 Culture :8082</span>
+            <span class="flow-box" style="background:#ef4444;">🔐 Auth :8083</span>
+            <span class="flow-box" style="background:#f59e0b;">🤖 AI :8084</span>
+            <span class="flow-box" style="background:#0284c7;">☁️ Weather :8085</span>
+            <span class="flow-box" style="background:#7c3aed;">📋 Planning :8086</span>
+        </div>
+        <div style="font-size:20px; color:#9ca3af;">↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; &nbsp; &nbsp; ↓
+        </div>
+        <div style="margin: 10px 0;">
+            <span class="flow-box" style="background:#0d9488;">🐘 PostgreSQL :5432</span>
+            <span class="flow-box" style="background:#dc2626;">🔴 Redis :6379</span>
+            <span class="flow-box" style="background:#ea580c;">🐍 Python FastAPI :5000</span>
+        </div>
+
+        <p style="font-size:11px; color:#6b7280; margin-top:12px;">Flux AI : Planning Service → Weather Service → AI
+            Service → Python ML → résultat</p>
+    </div>
+
+    <div class="info-box">
+        <strong>💡 Principe :</strong> Chaque frontend communique avec <strong>Kong</strong> (port 8000) qui route vers
+        le bon backend.
+        Les frontends ne communiquent <strong>jamais</strong> directement avec les microservices backend.
+        <strong>Redis</strong> est utilisé pour le cache JWT, le cache météo/prédictions AI et le rate limiting de
+        Kong.<br />
+        <strong>Oussama</strong> gère 3 services : AI Service (:8084), Weather Service (:8085), Planning Service
+        (:8086).
+    </div>
+
+    <h3>Routes Kong (kong.yml)</h3>
+    <table>
+        <tr>
+            <th>Route</th>
+            <th>Service cible</th>
+            <th>Port</th>
+            <th>Plugins Kong</th>
+        </tr>
+        <tr>
+            <td><code>/api/parcels/**</code></td>
+            <td>Parcel Service</td>
+            <td>8081</td>
+            <td>JWT, Rate Limiting</td>
+        </tr>
+        <tr>
+            <td><code>/api/cultures/**</code></td>
+            <td>Culture Service</td>
+            <td>8082</td>
+            <td>JWT, Rate Limiting</td>
+        </tr>
+        <tr>
+            <td><code>/api/auth/**</code></td>
+            <td>Auth Service</td>
+            <td>8083</td>
+            <td>Rate Limiting (pas de JWT ici)</td>
+        </tr>
+        <tr>
+            <td><code>/api/predict/**</code></td>
+            <td>AI Service</td>
+            <td>8084</td>
+            <td>JWT, Rate Limiting</td>
+        </tr>
+        <tr>
+            <td><code>/api/weather/**</code></td>
+            <td>Weather Service</td>
+            <td>8085</td>
+            <td>JWT, Rate Limiting</td>
+        </tr>
+        <tr>
+            <td><code>/api/planning/**</code></td>
+            <td>Planning Service</td>
+            <td>8086</td>
+            <td>JWT, Rate Limiting</td>
+        </tr>
+    </table>
+
+    <h3>🦍 Configuration Kong (kong.yml)</h3>
+    <pre>
+_format_version: "3.0"
+
+services:
+  # ── Parcel Service ──
+  - name: parcel-service
+    url: http://parcel-service:8081
+    routes:
+      - name: parcel-route
+        paths:
+          - /api/parcels
+        strip_path: false
+
+  # ── Culture Service ──
+  - name: culture-service
+    url: http://culture-service:8082
+    routes:
+      - name: culture-route
+        paths:
+          - /api/cultures
+        strip_path: false
+
+  # ── Auth Service ──
+  - name: auth-service
+    url: http://auth-service:8083
+    routes:
+      - name: auth-route
+        paths:
+          - /api/auth
+        strip_path: false
+
+  # ── AI Service ──
+  - name: ai-service
+    url: http://ai-service:8084
+    routes:
+      - name: ai-route
+        paths:
+          - /api/predict
+        strip_path: false
+
+  # ── Weather Service ──
+  - name: weather-service
+    url: http://weather-service:8085
+    routes:
+      - name: weather-route
+        paths:
+          - /api/weather
+        strip_path: false
+
+  # ── Planning Service ──
+  - name: planning-service
+    url: http://planning-service:8086
+    routes:
+      - name: planning-route
+        paths:
+          - /api/planning
+        strip_path: false
+
+plugins:
+  - name: rate-limiting
+    config:
+      minute: 100
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+
+  - name: cors
+    config:
+      origins:
+        - http://localhost:3001
+        - http://localhost:3002
+        - http://localhost:3003
+        - http://localhost:3004
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+      headers:
+        - Content-Type
+        - Authorization
+</pre>
+
+    <h3>🔴 Rôle de Redis dans le projet</h3>
+    <table>
+        <tr>
+            <th>Utilisation</th>
+            <th>Service concerné</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><strong>Cache JWT</strong></td>
+            <td>Auth Service (Youssef)</td>
+            <td>Stocke les tokens validés pour éviter la re-vérification à chaque requête</td>
+        </tr>
+        <tr>
+            <td><strong>Cache prédictions</strong></td>
+            <td>AI Service (Oussama)</td>
+            <td>Cache le résultat ML pour éviter de recalculer si les données sont identiques</td>
+        </tr>
+        <tr>
+            <td><strong>Rate Limiting</strong></td>
+            <td>Kong (partagé)</td>
+            <td>Kong stocke les compteurs de requêtes dans Redis (100 req/min par IP)</td>
+        </tr>
+        <tr>
+            <td><strong>Cache météo</strong></td>
+            <td>Weather Service (Oussama)</td>
+            <td>Cache les données Open-Meteo (TTL 6h prévisions, 24h historique)</td>
+        </tr>
+        <tr>
+            <td><strong>Sessions</strong></td>
+            <td>Auth Service (Youssef)</td>
+            <td>Stocke les sessions actives, partagées entre services</td>
+        </tr>
+    </table>
+
+    <!-- RELATION PARCEL ↔ CULTURE -->
+    <h3>🔗 Communication inter-services : Parcel ↔ Culture</h3>
+
+    <div class="warning-box">
+        <strong>⚠️ Important :</strong> Les bases <code>parcels_db</code> et <code>cultures_db</code> sont
+        <strong>séparées</strong>.
+        La relation se fait via le champ <code>parcelId</code> dans Culture et des <strong>appels API croisés</strong>
+        dans les frontends.
+    </div>
+
+    <div class="arch-diagram">
+        <p style="font-weight:900; font-size:14px; margin-bottom:15px;">Flux de données Parcel ↔ Culture</p>
+
+        <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap;">
+            <!-- Culture Frontend -->
+            <div
+                style="background:#f5f3ff; border:2px solid #8b5cf6; border-radius:12px; padding:15px; width:280px; text-align:left;">
+                <p style="font-weight:800; color:#8b5cf6; margin:0 0 10px;">🌾 Culture Frontend (:3002)</p>
+                <p style="font-size:11px; margin:4px 0;"><strong>1.</strong> Appelle <code>GET /api/parcels</code></p>
+                <p style="font-size:11px; margin:4px 0;"><strong>2.</strong> Affiche un <code>&lt;select&gt;</code> des
+                    parcelles</p>
+                <p style="font-size:11px; margin:4px 0;"><strong>3.</strong> L'utilisateur choisit la parcelle</p>
+                <p style="font-size:11px; margin:4px 0;"><strong>4.</strong> Envoie <code>POST /api/cultures</code> avec
+                    <code>parcelId</code>
+                </p>
+            </div>
+
+            <!-- Parcel Frontend -->
+            <div
+                style="background:#f0fdfa; border:2px solid #10b981; border-radius:12px; padding:15px; width:280px; text-align:left;">
+                <p style="font-weight:800; color:#10b981; margin:0 0 10px;">🌱 Parcel Frontend (:3001)</p>
+                <p style="font-size:11px; margin:4px 0;"><strong>1.</strong> Affiche les détails d'une parcelle</p>
+                <p style="font-size:11px; margin:4px 0;"><strong>2.</strong> Appelle
+                    <code>GET /api/cultures/parcel/{id}</code>
+                </p>
+                <p style="font-size:11px; margin:4px 0;"><strong>3.</strong> Récupère les cultures liées</p>
+                <p style="font-size:11px; margin:4px 0;"><strong>4.</strong> Affiche les noms de cultures (type_agrume)
+                </p>
+            </div>
+        </div>
+
+        <div style="font-size:11px; color:#6b7280; margin-top:15px;">
+            Les deux frontends passent par l'<strong>API Gateway (:8080)</strong> pour communiquer avec les backends
+            opposés.
+        </div>
+    </div>
+
+    <h3>Exemple d'appels API croisés</h3>
+
+    <p><strong>Dans le Culture Frontend</strong> — Charger la liste des parcelles pour le formulaire :</p>
+    <pre>
+// culture-frontend/src/services/api.js
+const API = "http://localhost:8000";   // Kong API Gateway
+
+// Charger toutes les parcelles (pour le &lt;select&gt;)
+export const recupererParcelles = () =>
+  fetch(`${API}/api/parcels`).then(r => r.json());
+
+// Créer une culture liée à une parcelle
+export const creerCulture = (culture) =>
+  fetch(`${API}/api/cultures`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(culture)   // { parcelle_id: 1, type_agrume: "ORANGER", ... }
+  }).then(r => r.json());
+</pre>
+
+    <p><strong>Dans le Parcel Frontend</strong> — Afficher les cultures d'une parcelle :</p>
+    <pre>
+// parcel-frontend/src/services/api.js
+const API = "http://localhost:8000";   // Kong API Gateway
+
+// Charger les cultures liées à une parcelle
+export const recupererCulturesParParcelle = (parcelleId) =>
+  fetch(`${API}/api/cultures/parcel/${parcelleId}`).then(r => r.json());
+
+// Utilisation dans le composant React :
+// useEffect(() => {
+//   recupererCulturesParParcelle(parcelle.id).then(setCultures);
+// }, [parcelle.id]);
+</pre>
+
+    <div class="info-box">
+        <strong>💡 Résultat :</strong>
+        <ul style="margin:5px 0; padding-left:20px;">
+            <li><strong>Culture Frontend</strong> → affiche un dropdown avec les parcelles (noms + ids)</li>
+            <li><strong>Parcel Frontend</strong> → affiche les cultures associées (ex: <em>ORANGER · Kc=0.85 · Été</em>)
+            </li>
+        </ul>
+    </div>
+
+    <!-- ========== PAGE 3 : STRUCTURE GITHUB ========== -->
+    <div class="page-break"></div>
+
+    <h2>2. Structure Monorepo GitHub</h2>
+
+    <pre>
+irriclim/
+├── README.md
+├── docker-compose.yml
+├── init-db.sql
+├── .github/workflows/ci.yml
+│
+├── kong/                          ← Configuration Kong (partagé)
+│   └── kong.yml                    (déclaratif, routes + plugins)
+│
+│
+│   ═══════════ ABDESSAMAD ═══════════
+│
+├── parcel-service/            ← Backend Spring Boot
+│   ├── pom.xml
+│   └── src/.../parcel/
+│       ├── controller/ParcelController.java
+│       ├── service/ParcelService.java
+│       ├── model/Parcel.java
+│       ├── repository/ParcelRepository.java
+│       └── dto/ParcelRequest.java
+│
+├── parcel-frontend/           ← Frontend React (:3001)
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── components/
+│       └── services/api.js
+│
+│
+│   ═══════════ AMAL ═══════════
+│
+├── culture-service/           ← Backend Spring Boot
+│   ├── pom.xml
+│   └── src/.../culture/
+│       ├── controller/CultureController.java
+│       ├── service/CultureService.java
+│       ├── model/Culture.java
+│       └── repository/CultureRepository.java
+│
+├── culture-frontend/          ← Frontend React (:3002)
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── components/
+│       └── services/api.js
+│
+│
+│   ═══════════ YOUSSEF ═══════════
+│
+├── auth-service/              ← Backend Symfony
+│   ├── composer.json
+│   └── src/
+│       ├── Controller/AuthController.php
+│       ├── Entity/User.php
+│       └── Security/JwtAuthenticator.php
+│
+├── auth-frontend/             ← Frontend React (:3003)
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx  (Login, Register, Profil)
+│       ├── components/
+│       └── services/api.js
+│
+│
+│   ═══════════ OUSSAMA ═══════════
+│
+├── ai-service/                ← Backend Spring Boot
+│   ├── pom.xml
+│   └── src/.../ai/
+│       ├── controller/PredictionController.java
+│       ├── service/PredictionService.java
+│       └── client/PythonModelClient.java
+│
+├── ai-frontend/               ← Frontend React (:3004)
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx  (Dashboard prédictions)
+│       ├── components/
+│       └── services/api.js
+│
+└── ai-model/                  ← Python (FastAPI :5000)
+    ├── requirements.txt
+    ├── app.py
+    └── model/
+        ├── train.py
+        ├── predict.py
+        └── irrigation_model.pkl
+</pre>
+
+    <!-- ========== PAGE 4 : RÉPARTITION DÉTAILLÉE ========== -->
+    <div class="page-break"></div>
+
+    <h2>3. Répartition Détaillée des Tâches</h2>
+
+    <!-- ABDESSAMAD -->
+    <div class="member-card">
+        <h3>👨‍💻 Abdessamad — Parcel Service + Parcel Frontend
+            <span class="badge badge-green">Spring Boot</span>
+            <span class="badge badge-blue">React</span>
+        </h3>
+
+        <h3>Responsabilités</h3>
+        <ul>
+            <li><strong>Parcel Service (Spring Boot :8081)</strong> — CRUD complet des parcelles</li>
+            <li><strong>Parcel Frontend (React :3001)</strong> — Interface pour la gestion des parcelles</li>
+            <li><strong>Kong</strong> — Configuration initiale du fichier kong.yml (partagé avec l'équipe)</li>
+        </ul>
+
+        <h3>Modèle Parcelle — Champs</h3>
+        <table>
+            <tr>
+                <th>Champ</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>id</code></td>
+                <td>Long</td>
+                <td>Auto-généré</td>
+            </tr>
+            <tr>
+                <td><code>nom</code></td>
+                <td>String</td>
+                <td>Nom de la parcelle</td>
+            </tr>
+            <tr>
+                <td><code>surface_ha</code></td>
+                <td>Double</td>
+                <td>Surface en hectares (ML feature)</td>
+            </tr>
+            <tr>
+                <td><code>densite_arbres_ha</code></td>
+                <td>Integer</td>
+                <td>Densité arbres/ha (ML feature)</td>
+            </tr>
+            <tr>
+                <td><code>date_plantation</code></td>
+                <td>LocalDate</td>
+                <td>Date plantation → calcul profondeur racines</td>
+            </tr>
+            <tr>
+                <td><code>profondeur_racines_cm</code></td>
+                <td>Integer</td>
+                <td>Calculé automatiquement côté backend</td>
+            </tr>
+            <tr>
+                <td><code>latitude</code></td>
+                <td>Double</td>
+                <td>Latitude (pour API météo)</td>
+            </tr>
+            <tr>
+                <td><code>longitude</code></td>
+                <td>Double</td>
+                <td>Longitude (pour API météo)</td>
+            </tr>
+            <tr>
+                <td><code>adresse</code></td>
+                <td>String</td>
+                <td>Localisation textuelle</td>
+            </tr>
+            <tr>
+                <td><code>type_sol</code></td>
+                <td>String</td>
+                <td>Type de sol</td>
+            </tr>
+            <tr>
+                <td><code>type_irrigation</code></td>
+                <td>String</td>
+                <td>Système d'irrigation</td>
+            </tr>
+            <tr>
+                <td><code>cultures</code></td>
+                <td>String</td>
+                <td>Cultures (séparées par virgules)</td>
+            </tr>
+            <tr>
+                <td><code>statut</code></td>
+                <td>String</td>
+                <td>Active / En repos / En préparation</td>
+            </tr>
+            <tr>
+                <td><code>notes</code></td>
+                <td>String</td>
+                <td>Notes libres</td>
+            </tr>
+            <tr>
+                <td><code>couleur</code></td>
+                <td>String</td>
+                <td>Couleur d'affichage</td>
+            </tr>
+        </table>
+
+        <h3>Endpoints REST</h3>
+        <table>
+            <tr>
+                <th>Méthode</th>
+                <th>URL</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>GET</code></td>
+                <td><code>/api/parcels</code></td>
+                <td>Lister toutes les parcelles</td>
+            </tr>
+            <tr>
+                <td><code>GET</code></td>
+                <td><code>/api/parcels/{id}</code></td>
+                <td>Détail d'une parcelle</td>
+            </tr>
+            <tr>
+                <td><code>POST</code></td>
+                <td><code>/api/parcels</code></td>
+                <td>Créer une parcelle</td>
+            </tr>
+            <tr>
+                <td><code>PUT</code></td>
+                <td><code>/api/parcels/{id}</code></td>
+                <td>Modifier une parcelle</td>
+            </tr>
+            <tr>
+                <td><code>DELETE</code></td>
+                <td><code>/api/parcels/{id}</code></td>
+                <td>Supprimer une parcelle</td>
+            </tr>
+        </table>
+
+        <h3>Checklist</h3>
+        <ul class="checklist">
+            <li>Créer le projet Spring Boot avec Spring Initializr</li>
+            <li>Configurer PostgreSQL (parcels_db)</li>
+            <li>Implémenter le modèle Parcel avec JPA</li>
+            <li>Créer le ParcelRepository (JpaRepository)</li>
+            <li>Implémenter le ParcelService avec calcul profondeur_racines_cm</li>
+            <li>Créer le ParcelController (REST)</li>
+            <li>Ajouter la validation des données (Bean Validation)</li>
+            <li>Configurer CORS</li>
+            <li>Développer le Parcel Frontend React (formulaires, cartes, dashboard parcelles)</li>
+            <li>Intégrer les appels API vers le Gateway depuis le frontend</li>
+            <li>Configurer vite.config.js (port 3001)</li>
+            <li>Configurer le docker-compose</li>
+        </ul>
+    </div>
+
+    <!-- AMAL -->
+    <div class="member-card" style="border-color: #ddd6fe; background: #f5f3ff;">
+        <h3>👩‍💻 Amal — Culture Service
+            <span class="badge badge-purple">Spring Boot</span>
+        </h3>
+
+        <h3>Responsabilités</h3>
+        <ul>
+            <li><strong>Culture Service (Spring Boot :8082)</strong> — Fournit les paramètres agronomiques pour le
+                modèle ML</li>
+            <li><strong>Culture Frontend (React :3002)</strong> — Interface pour la gestion des paramètres de culture
+            </li>
+            <li>Gestion des types d'agrumes, saisons, stades phénologiques et coefficients culturaux</li>
+        </ul>
+
+        <h3>Modèle Culture — Paramètres agronomiques (ML features)</h3>
+        <table>
+            <tr>
+                <th>Champ</th>
+                <th>Type</th>
+                <th>Valeurs possibles</th>
+                <th>Rôle ML</th>
+            </tr>
+            <tr>
+                <td><code>id</code></td>
+                <td>Long</td>
+                <td>Auto-généré</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td><code>parcelle_id</code></td>
+                <td>Long</td>
+                <td>Référence parcelle</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td><code>type_agrume</code></td>
+                <td>String (enum)</td>
+                <td>ORANGER, CITRONNIER, MANDARINIER, CLÉMENTINIER, PAMPLEMOUSSIER</td>
+                <td>Variabilité des besoins en eau selon l'espèce</td>
+            </tr>
+            <tr>
+                <td><code>saison</code></td>
+                <td>String (enum)</td>
+                <td>PRINTEMPS, ETE, AUTOMNE, HIVER</td>
+                <td>Signal saisonnier appris par le modèle</td>
+            </tr>
+            <tr>
+                <td><code>stade_phenologique</code></td>
+                <td>String (enum)</td>
+                <td>DORMANCE, FLORAISON, NOUAISON, GROSSISSEMENT, MATURATION, RECOLTE</td>
+                <td>Le besoin en eau dépend fortement du stade</td>
+            </tr>
+            <tr>
+                <td><code>kc_culture</code></td>
+                <td>Double</td>
+                <td>0.0 — 1.2 (ex: 0.65, 0.85, 1.0)</td>
+                <td>Coefficient cultural → utilisé pour calculer ETP × Kc</td>
+            </tr>
+        </table>
+
+        <div class="info-box">
+            <strong>💡 Lien avec le modèle AI :</strong> Ces 4 champs sont des <strong>features ML</strong> envoyées au
+            service AI.
+            Le coefficient <code>kc_culture</code> est multiplié par l'ETP (évapotranspiration) pour estimer le besoin
+            réel en eau :
+            <br><code>besoin_eau = ETP × kc_culture × surface_ha</code>
+        </div>
+
+        <h3>Endpoints REST</h3>
+        <table>
+            <tr>
+                <th>Méthode</th>
+                <th>URL</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>GET</code></td>
+                <td><code>/api/cultures</code></td>
+                <td>Lister toutes les cultures</td>
+            </tr>
+            <tr>
+                <td><code>GET</code></td>
+                <td><code>/api/cultures/parcel/{parcelId}</code></td>
+                <td>Cultures d'une parcelle</td>
+            </tr>
+            <tr>
+                <td><code>POST</code></td>
+                <td><code>/api/cultures</code></td>
+                <td>Ajouter une culture</td>
+            </tr>
+            <tr>
+                <td><code>PUT</code></td>
+                <td><code>/api/cultures/{id}</code></td>
+                <td>Modifier une culture</td>
+            </tr>
+            <tr>
+                <td><code>DELETE</code></td>
+                <td><code>/api/cultures/{id}</code></td>
+                <td>Supprimer une culture</td>
+            </tr>
+        </table>
+
+        <h3>Checklist</h3>
+        <ul class="checklist">
+            <li>Créer le projet Spring Boot avec Spring Initializr</li>
+            <li>Configurer PostgreSQL (cultures_db)</li>
+            <li>Implémenter le modèle Culture avec JPA</li>
+            <li>Créer le CultureRepository</li>
+            <li>Implémenter le CultureService</li>
+            <li>Créer le CultureController (REST)</li>
+            <li>Ajouter l'endpoint pour filtrer par parcelId</li>
+            <li>Configurer CORS</li>
+            <li>Développer le Culture Frontend React (liste cultures, formulaires, filtres)</li>
+            <li>Configurer vite.config.js (port 3002)</li>
+            <li>Tester avec Postman</li>
+        </ul>
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- YOUSSEF -->
+    <div class="member-card" style="border-color: #fecaca; background: #fef2f2;">
+        <h3>👨‍💻 Youssef — Auth Service
+            <span class="badge badge-red">Symfony</span>
+        </h3>
+
+        <h3>Responsabilités</h3>
+        <ul>
+            <li><strong>Auth Service (Symfony :8083)</strong> — Authentification et gestion des utilisateurs</li>
+            <li><strong>Auth Frontend (React :3003)</strong> — Pages Login, Register, Profil</li>
+            <li>Génération et validation de JWT tokens</li>
+            <li>Protection des routes via l'API Gateway</li>
+        </ul>
+
+        <h3>Modèle Utilisateur — Champs</h3>
+        <table>
+            <tr>
+                <th>Champ</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>id</code></td>
+                <td>int</td>
+                <td>Auto-généré</td>
+            </tr>
+            <tr>
+                <td><code>email</code></td>
+                <td>string</td>
+                <td>Email unique (login)</td>
+            </tr>
+            <tr>
+                <td><code>mot_de_passe</code></td>
+                <td>string</td>
+                <td>Mot de passe hashé (bcrypt)</td>
+            </tr>
+            <tr>
+                <td><code>nom</code></td>
+                <td>string</td>
+                <td>Nom complet</td>
+            </tr>
+            <tr>
+                <td><code>role</code></td>
+                <td>string</td>
+                <td>ROLE_USER / ROLE_ADMIN</td>
+            </tr>
+            <tr>
+                <td><code>date_creation</code></td>
+                <td>datetime</td>
+                <td>Date de création</td>
+            </tr>
+        </table>
+
+        <h3>Endpoints REST</h3>
+        <table>
+            <tr>
+                <th>Méthode</th>
+                <th>URL</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><code>POST</code></td>
+                <td><code>/api/auth/register</code></td>
+                <td>Inscription d'un nouvel utilisateur</td>
+            </tr>
+            <tr>
+                <td><code>POST</code></td>
+                <td><code>/api/auth/login</code></td>
+                <td>Connexion → retourne JWT</td>
+            </tr>
+            <tr>
+                <td><code>GET</code></td>
+                <td><code>/api/auth/me</code></td>
+                <td>Profil de l'utilisateur connecté</td>
+            </tr>
+            <tr>
+                <td><code>POST</code></td>
+                <td><code>/api/auth/refresh</code></td>
+                <td>Rafraîchir le token JWT</td>
+            </tr>
+        </table>
+
+        <h3>Format JWT</h3>
+        <pre>{
+  "sub": "user@email.com",
+  "role": "ROLE_USER",
+  "iat": 1708735200,
+  "exp": 1708821600
+}</pre>
+
+        <h3>Checklist</h3>
+        <ul class="checklist">
+            <li>Créer le projet Symfony (<code>symfony new auth-service</code>)</li>
+            <li>Installer LexikJWTAuthenticationBundle</li>
+            <li>Configurer PostgreSQL (auth_db)</li>
+            <li>Créer l'entité User</li>
+            <li>Implémenter le register avec hash bcrypt</li>
+            <li>Implémenter le login avec génération JWT</li>
+            <li>Créer l'endpoint /me (profil)</li>
+            <li>Configurer CORS</li>
+            <li>Développer le Auth Frontend React (page login, register, profil utilisateur)</li>
+            <li>Configurer vite.config.js (port 3003)</li>
+            <li>Tester avec Postman</li>
+        </ul>
+    </div>
+
+    <!-- OUSSAMA -->
+    <div class="member-card" style="border-color: #fde68a; background: #fffbeb;">
+        <h3>👨‍💻 Oussama — AI / Weather / Planning
+            <span class="badge badge-orange">Spring Boot</span>
+            <span class="badge badge-cyan">Python</span>
+            <span class="badge" style="background-color:#0284c7;">Redis</span>
+        </h3>
+
+        <h3>Responsabilités (3 services)</h3>
+        <ul>
+            <li><strong>AI Service (Python/FastAPI :8084)</strong> — Modèle ML XGBoost → prédiction besoins en eau
+                (planning 15 jours)</li>
+            <li><strong>Weather Service (Spring Boot :8085)</strong> — Météo historique (30j) + prévisions (15j) via
+                Open-Meteo + cache Redis</li>
+            <li><strong>Planning Service (Spring Boot :8086)</strong> — Orchestrateur : Weather → AI → persiste le
+                planning</li>
+            <li><strong>AI Frontend (React :3004)</strong> — Dashboard prédictions, graphiques, saisie parcelle</li>
+        </ul>
+
+        <h3>Flux de bout en bout (15 jours)</h3>
+        <pre>
+[React UI :3004]
+      |
+      v
+[Planning Service :8086] ─── (1) GET météo ──→ [Weather Service :8085] ──→ (Open-Meteo API)
+      |                                                  ↕ cache Redis
+      +─── (2) POST prédiction ──→ [AI Service :8084 (FastAPI + XGBoost)]
+      |
+      +─── (3) Save/Read planning ──→ [PostgreSQL]
+      |
+      v
+[Réponse : planning 15 jours (date + litres/jour)]
+  </pre>
+
+        <!-- AI SERVICE -->
+        <h3 style="color:#f59e0b;">🤖 AI Service (Python/FastAPI :8084) — Prédiction ML</h3>
+        <ul>
+            <li>Charge les artefacts ML au démarrage : <code>xgboost_model.json</code>,
+                <code>preprocess_xgboost.pkl</code>, <code>metadata_xgboost.pkl</code>
+            </li>
+            <li>Construit les features d'entrée, complète les valeurs manquantes, prédit la quantité d'eau (L/j)</li>
+            <li>Retourne un planning <strong>15 jours</strong> : liste de paires
+                <code>(date, eau_necessaire_litres)</code>
+            </li>
+        </ul>
+
+        <p><strong>Endpoint :</strong> <code>POST http://localhost:8084/ai/irrigation/predict-15d</code></p>
+
+        <h3>Entrées attendues</h3>
+        <ul>
+            <li><strong>plot</strong> (culture+parcelle) : <code>type_agrume</code>, <code>saison</code>,
+                <code>stade_phenologique</code>, <code>kc_culture</code>, <code>surface_ha</code>,
+                <code>densite_arbres_ha</code>, <code>profondeur_racines_cm</code>
+            </li>
+            <li><strong>weather_history</strong> : ≥ 30 jours daily</li>
+            <li><strong>weather_forecast</strong> : 15 jours daily</li>
+            <li><strong>constraints</strong> : efficacité irrigation + min/max litres (sécurité métier)</li>
+        </ul>
+
+        <h3>Sortie AI</h3>
+        <pre>{
+  "model": "XGBoost",
+  "predictions_15d": [
+    {"date":"2026-03-01","eau_necessaire_litres": 2450.3},
+    {"date":"2026-03-02","eau_necessaire_litres": 2380.1},
+    ...
+  ]
+}</pre>
+
+        <h3>Features ML utilisées</h3>
+        <table>
+            <tr>
+                <th>Feature</th>
+                <th>Source</th>
+                <th>Type</th>
+            </tr>
+            <tr style="background:#d1fae5;">
+                <td><code>surface_ha</code></td>
+                <td>🌱 Parcel Service</td>
+                <td>Double</td>
+            </tr>
+            <tr style="background:#d1fae5;">
+                <td><code>densite_arbres_ha</code></td>
+                <td>🌱 Parcel Service</td>
+                <td>Integer</td>
+            </tr>
+            <tr style="background:#d1fae5;">
+                <td><code>profondeur_racines_cm</code></td>
+                <td>🌱 Parcel Service (calculé)</td>
+                <td>Integer</td>
+            </tr>
+            <tr style="background:#ede9fe;">
+                <td><code>type_agrume</code></td>
+                <td>🌾 Culture Service</td>
+                <td>String (enum)</td>
+            </tr>
+            <tr style="background:#ede9fe;">
+                <td><code>saison</code></td>
+                <td>🌾 Culture Service</td>
+                <td>String (enum)</td>
+            </tr>
+            <tr style="background:#ede9fe;">
+                <td><code>stade_phenologique</code></td>
+                <td>🌾 Culture Service</td>
+                <td>String (enum)</td>
+            </tr>
+            <tr style="background:#ede9fe;">
+                <td><code>kc_culture</code></td>
+                <td>🌾 Culture Service</td>
+                <td>Double</td>
+            </tr>
+            <tr style="background:#dbeafe;">
+                <td><code>temperature_2m</code></td>
+                <td>☀️ Weather Service</td>
+                <td>Float (°C, daily)</td>
+            </tr>
+            <tr style="background:#dbeafe;">
+                <td><code>relativehumidity_2m</code></td>
+                <td>☀️ Weather Service</td>
+                <td>Int (%, daily)</td>
+            </tr>
+            <tr style="background:#dbeafe;">
+                <td><code>precipitation</code></td>
+                <td>☀️ Weather Service</td>
+                <td>Float (mm, daily)</td>
+            </tr>
+            <tr style="background:#dbeafe;">
+                <td><code>windspeed_10m</code></td>
+                <td>☀️ Weather Service</td>
+                <td>Float (m/s, daily)</td>
+            </tr>
+            <tr style="background:#dbeafe;">
+                <td><code>evapotranspiration</code></td>
+                <td>☀️ Calculé (fallback)</td>
+                <td>Double</td>
+            </tr>
+        </table>
+
+        <!-- WEATHER SERVICE -->
+        <h3 style="color:#0284c7;">☁️ Weather Service (Spring Boot :8085) — Historique &amp; Prévisions</h3>
+        <ul>
+            <li>Fournit un contrat unique météo : <strong>30 jours historique</strong> + <strong>15 jours
+                    prévisions</strong></li>
+            <li>Normalise et agrège les données en <strong>daily</strong> : température moyenne, humidité moyenne, pluie
+                cumulée, vent moyen</li>
+            <li>Cache Redis : stratégie <strong>cache-aside</strong> via Spring Cache (TTL : 6h prévisions, 24h
+                historique)</li>
+        </ul>
+
+        <p><strong>Endpoint :</strong>
+            <code>GET http://localhost:8085/weather/timeseries?lat=...&amp;lon=...&amp;historyDays=30&amp;forecastDays=15</code>
+        </p>
+
+        <div class="warning-box">
+            <strong>⚠️ Décision technique :</strong> le Weather Service retourne des données <strong>daily</strong> (1
+            point/jour).
+            Si l'API externe n'expose pas certaines variables en daily (ex. humidité), le Weather Service récupère en
+            hourly puis <strong>agrège</strong>.
+            L'AI Service garde un <strong>fallback</strong> pour calculer les variables manquantes (ex.
+            <code>vpd_kpa</code>, <code>evapotranspiration</code>).
+        </div>
+
+        <!-- PLANNING SERVICE -->
+        <h3 style="color:#7c3aed;">📋 Planning Service (Spring Boot :8086) — Orchestration</h3>
+        <ul>
+            <li>Expose l'API utilisée par l'interface React (:3004)</li>
+            <li>Récupère les infos parcelle/culture (via les services de l'équipe) puis appelle le Weather Service</li>
+            <li>Compose le payload complet et appelle l'AI Service pour obtenir les prédictions</li>
+            <li>Persiste le planning dans PostgreSQL, gère l'historique et l'audit</li>
+        </ul>
+
+        <h3>Endpoints REST (tous les services Oussama)</h3>
+        <table>
+            <tr>
+                <th>Service</th>
+                <th>Méthode</th>
+                <th>URL</th>
+                <th>Description</th>
+            </tr>
+            <tr style="background:#fffbeb;">
+                <td>AI</td>
+                <td><code>POST</code></td>
+                <td><code>/ai/irrigation/predict-15d</code></td>
+                <td>Prédiction ML 15 jours (litres/jour)</td>
+            </tr>
+            <tr style="background:#dbeafe;">
+                <td>Weather</td>
+                <td><code>GET</code></td>
+                <td><code>/weather/timeseries?lat=&amp;lon=&amp;historyDays=30&amp;forecastDays=15</code></td>
+                <td>Météo daily (historique + prévisions)</td>
+            </tr>
+            <tr style="background:#f3e8ff;">
+                <td>Planning</td>
+                <td><code>POST</code></td>
+                <td><code>/api/planning/generate</code></td>
+                <td>Génère un planning 15 jours</td>
+            </tr>
+            <tr style="background:#f3e8ff;">
+                <td>Planning</td>
+                <td><code>GET</code></td>
+                <td><code>/api/planning/{plotId}</code></td>
+                <td>Récupérer le dernier planning</td>
+            </tr>
+        </table>
+
+        <h3>Checklist</h3>
+        <ul class="checklist">
+            <li>Créer le projet Python FastAPI (AI Service :8084)</li>
+            <li>Charger artefacts ML : <code>xgboost_model.json</code>, <code>preprocess_xgboost.pkl</code></li>
+            <li>Créer l'endpoint <code>/ai/irrigation/predict-15d</code></li>
+            <li>Créer le Weather Service Spring Boot (:8085)</li>
+            <li>Intégrer l'API Open-Meteo (historique + prévisions daily)</li>
+            <li>Configurer le cache Redis (Spring Cache, TTL 6h/24h)</li>
+            <li>Créer le Planning Service Spring Boot (:8086)</li>
+            <li>Implémenter l'orchestration : Weather → AI → PostgreSQL</li>
+            <li>Développer le AI Frontend React (:3004) — dashboard, graphiques, saisie parcelle</li>
+            <li>Configurer vite.config.js (port 3004)</li>
+            <li>Tester le flux end-to-end : Planning → Weather → AI → résultat</li>
+        </ul>
+    </div>
+
+    <!-- ========== PAGE 6 : GUIDE ASSEMBLAGE ========== -->
+    <div class="page-break"></div>
+
+    <h2>4. Guide d'assemblage — Comment rassembler le projet</h2>
+
+    <h3>Étape 1 : Créer le dépôt GitHub</h3>
+    <pre>
+# UN SEUL membre crée le repo (ex: Abdessamad)
+# Sur GitHub : New Repository → "irriclim" → Public → Create
+
+git clone https://github.com/VOTRE-EQUIPE/irriclim.git
+cd irriclim
+</pre>
+
+    <h3>Étape 2 : Créer la structure de base</h3>
+    <pre>
+mkdir kong
+mkdir parcel-service parcel-frontend
+mkdir culture-service culture-frontend
+mkdir auth-service auth-frontend
+mkdir ai-service ai-frontend ai-model weather-service planning-service
+touch docker-compose.yml init-db.sql README.md
+git add .
+git commit -m "init: structure monorepo"
+git push origin main
+</pre>
+
+    <h3>Étape 3 : Chaque membre crée sa branche</h3>
+    <pre>
+# Abdessamad (backend + frontend parcelle)
+git checkout -b feature/parcel
+
+# Amal (backend + frontend culture)
+git checkout -b feature/culture
+
+# Youssef (backend + frontend auth)
+git checkout -b feature/auth
+
+# Oussama (AI + Weather + Planning)
+git checkout -b feature/ai
+</pre>
+
+    <div class="info-box">
+        <strong>📁 Rappel :</strong> Chaque membre travaille dans <strong>ses dossiers</strong> :
+        backends (<code>*-service/</code>) + frontend (<code>*-frontend/</code>).
+        Oussama travaille dans <strong>5 dossiers</strong> : <code>ai-service/</code>, <code>ai-frontend/</code>,
+        <code>ai-model/</code>, <code>weather-service/</code>, <code>planning-service/</code>.
+    </div>
+
+    <h3>Étape 4 : Workflow Git quotidien</h3>
+    <pre>
+# 1. Mettre à jour sa branche avec main
+git checkout feature/mon-service
+git pull origin main
+git merge main
+
+# 2. Travailler et commit
+git add .
+git commit -m "feat: ajout endpoint GET /api/parcels"
+
+# 3. Push
+git push origin feature/mon-service
+
+# 4. Sur GitHub : créer une Pull Request vers main
+# 5. Un autre membre review et merge
+</pre>
+
+    <div class="warning-box">
+        <strong>⚠️ Règle importante :</strong> Chaque membre ne modifie QUE son propre dossier de service.
+        Ne jamais modifier le dossier d'un autre membre sans son accord.
+    </div>
+
+    <h3>Étape 5 : Contrat d'interface entre services</h3>
+
+    <div class="info-box">
+        <strong>📋 Avant de coder :</strong> Tous les membres doivent se mettre d'accord sur le format JSON des réponses
+        API.
+        Chaque service doit respecter exactement les formats définis ci-dessous.
+    </div>
+
+    <h3>Format JSON — Parcel Service</h3>
+    <pre>{
+  "id": 1,
+  "nom": "Parcelle A1",
+  "surface_ha": 5.25,
+  "densite_arbres_ha": 120,
+  "date_plantation": "2022-03-15",
+  "profondeur_racines_cm": 47,
+  "latitude": 36.7372,
+  "longitude": 3.0869,
+  "adresse": "Zone Nord",
+  "type_sol": "Argileux",
+  "type_irrigation": "Goutte à goutte",
+  "cultures": "Olivier, Tomates",
+  "statut": "Active"
+}</pre>
+
+    <h3>Format JSON — Culture Service</h3>
+    <pre>{
+  "id": 1,
+  "parcelle_id": 1,
+  "type_agrume": "ORANGER",
+  "saison": "ETE",
+  "stade_phenologique": "GROSSISSEMENT",
+  "kc_culture": 0.85
+}</pre>
+
+    <h3>Format JSON — Auth Service</h3>
+    <pre>{
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "user": {
+    "id": 1,
+    "email": "user@irriclim.com",
+    "nom": "Abdessamad",
+    "role": "ROLE_USER"
+  }
+}</pre>
+
+    <h3>Format JSON — AI Prediction</h3>
+    <pre>{
+  "parcelle_id": 1,
+  "irrigation_recommandee_litres": 2450.5,
+  "confiance": 0.87,
+  "meteo": {
+    "temperature": 32.5,
+    "humidite": 45,
+    "precipitation_mm": 0,
+    "vent_kmh": 12.3
+  },
+  "date_prediction": "2026-02-24"
+}</pre>
+
+    <!-- ========== PAGE 7 : DOCKER COMPOSE ========== -->
+    <div class="page-break"></div>
+
+    <h2>5. Docker Compose — Démarrage local</h2>
+
+    <pre>
+# docker-compose.yml
+version: '3.8'
+
+services:
+  # ── Base de données ──
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: irriclim
+      POSTGRES_PASSWORD: irriclim_pwd
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # ── 🔴 Redis (cache + rate limiting) ──
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+  # ── 🦍 Kong API Gateway ──
+  kong:
+    image: kong:3.6
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001
+    ports:
+      - "8000:8000"    # Proxy (frontends appellent ici)
+      - "8001:8001"    # Admin API
+    volumes:
+      - ./kong/kong.yml:/etc/kong/kong.yml
+    depends_on:
+      - redis
+      - parcel-service
+      - culture-service
+      - auth-service
+      - ai-service
+      - weather-service
+      - planning-service
+
+  # ── Parcel Frontend (Abdessamad) ──
+  parcel-frontend:
+    build: ./parcel-frontend
+    ports:
+      - "3001:3001"
+    depends_on:
+      - kong
+
+  # ── Culture Frontend (Amal) ──
+  culture-frontend:
+    build: ./culture-frontend
+    ports:
+      - "3002:3002"
+    depends_on:
+      - kong
+
+  # ── Auth Frontend (Youssef) ──
+  auth-frontend:
+    build: ./auth-frontend
+    ports:
+      - "3003:3003"
+    depends_on:
+      - kong
+
+  # ── AI Frontend (Oussama) ──
+  ai-frontend:
+    build: ./ai-frontend
+    ports:
+      - "3004:3004"
+    depends_on:
+      - kong
+
+  # ── Parcel Service (Abdessamad) ──
+  parcel-service:
+    build: ./parcel-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/parcels_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    depends_on:
+      - postgres
+      - redis
+
+  # ── Culture Service (Amal) ──
+  culture-service:
+    build: ./culture-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cultures_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    depends_on:
+      - postgres
+      - redis
+
+  # ── Auth Service (Youssef) ──
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "8083:8083"
+    environment:
+      DATABASE_URL: postgresql://irriclim:irriclim_pwd@postgres:5432/auth_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - postgres
+      - redis
+
+  # ── AI Service (Oussama) ──
+  ai-service:
+    build: ./ai-service
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    depends_on:
+      - ai-model
+      - redis
+
+  # ── Python AI Model (Oussama) ──
+  ai-model:
+    build: ./ai-model
+    ports:
+      - "5000:5000"
+
+  # ── Weather Service (Oussama) ──
+  weather-service:
+    build: ./weather-service
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    depends_on:
+      - redis
+
+  # ── Planning Service (Oussama) ──
+  planning-service:
+    build: ./planning-service
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/planning_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+    depends_on:
+      - postgres
+      - weather-service
+      - ai-service
+
+volumes:
+  pgdata:
+  redisdata:
+</pre>
+
+    <h3>init-db.sql</h3>
+    <pre>
+CREATE DATABASE parcels_db;
+CREATE DATABASE cultures_db;
+CREATE DATABASE auth_db;
+CREATE DATABASE planning_db;
+</pre>
+
+    <h3>Commandes pour lancer</h3>
+    <pre>
+# Construire et démarrer tous les services
+docker-compose up --build
+
+# Arrêter
+docker-compose down
+
+# Voir les logs d'un service
+docker-compose logs -f parcel-service
+
+# Voir les logs de Kong
+docker-compose logs -f kong
+
+# Tester les routes Kong (admin API)
+curl http://localhost:8001/services
+curl http://localhost:8001/routes
+
+# Tester Redis
+docker exec -it irriclim-redis-1 redis-cli PING
+</pre>
+
+    <!-- ========== PAGE 8 : PLANNING ========== -->
+    <div class="page-break"></div>
+
+    <h2>6. Planning de développement</h2>
+
+    <table>
+        <tr>
+            <th>Semaine</th>
+            <th>Abdessamad</th>
+            <th>Amal</th>
+            <th>Youssef</th>
+            <th>Oussama</th>
+        </tr>
+        <tr>
+            <td><strong>S1</strong></td>
+            <td>Init Spring Boot + React, DB schema</td>
+            <td>Init Spring Boot + React, DB schema</td>
+            <td>Init Symfony + React, DB schema</td>
+            <td>Init Spring Boot + Python + React</td>
+        </tr>
+        <tr>
+            <td><strong>S2</strong></td>
+            <td>CRUD Parcelles API + Parcel Frontend</td>
+            <td>CRUD Cultures API + Culture Frontend</td>
+            <td>Register + Login + JWT + Auth Frontend</td>
+            <td>Modèle ML + AI Frontend</td>
+        </tr>
+        <tr>
+            <td><strong>S3</strong></td>
+            <td>Calcul profondeur racines, dashboard parcelles</td>
+            <td>Filtres, dashboard cultures</td>
+            <td>Endpoint /me, page profil</td>
+            <td>API prédiction, dashboard visualisations</td>
+        </tr>
+        <tr>
+            <td><strong>S4</strong></td>
+            <td colspan="4" style="text-align:center; font-weight:700; color:#0d9488;">
+                🔗 INTÉGRATION : Kong + Redis + Docker Compose + Tests end-to-end
+            </td>
+        </tr>
+        <tr>
+            <td><strong>S5</strong></td>
+            <td colspan="4" style="text-align:center; font-weight:700; color:#0d9488;">
+                🐛 CORRECTIFS + DÉMO + DOCUMENTATION
+            </td>
+        </tr>
+    </table>
+
+    <h2>7. Points de synchronisation de l'équipe</h2>
+
+    <div class="important-box">
+        <strong>🔴 Règles d'or pour réussir le projet :</strong>
+    </div>
+
+    <ol>
+        <li><strong>Réunion hebdomadaire</strong> — Chaque semaine, réunion de 30 min pour synchroniser</li>
+        <li><strong>Convention de commits :</strong>
+            <ul>
+                <li><code>feat:</code> — nouvelle fonctionnalité</li>
+                <li><code>fix:</code> — correction de bug</li>
+                <li><code>docs:</code> — documentation</li>
+                <li><code>refactor:</code> — restructuration de code</li>
+            </ul>
+        </li>
+        <li><strong>Pull Requests obligatoires</strong> — Jamais push directement sur <code>main</code></li>
+        <li><strong>Tester avec Postman</strong> avant de merge</li>
+        <li><strong>Respecter les formats JSON</strong> définis dans ce document</li>
+        <li><strong>Un README.md</strong> par service avec les instructions de démarrage</li>
+    </ol>
+
+    <!-- ========== PAGE 9 : PLANNING 15 JOURS ========== -->
+    <div class="page-break"></div>
+
+    <h2>8. Planning Intensif — 15 Jours</h2>
+
+    <div class="warning-box">
+        <strong>⏰ Deadline :</strong> 15 jours à partir du <strong>24 Février 2026</strong> → Livraison le <strong>11
+            Mars 2026</strong>
+    </div>
+
+    <table>
+        <tr>
+            <th>Jours</th>
+            <th style="background:#10b981;">🌱 Abdessamad</th>
+            <th style="background:#8b5cf6;">🌾 Amal</th>
+            <th style="background:#ef4444;">🔐 Youssef</th>
+            <th style="background:#f59e0b;">🤖 Oussama</th>
+        </tr>
+        <tr>
+            <td><strong>J1</strong></td>
+            <td>Init Spring Boot + PostgreSQL (parcels_db)</td>
+            <td>Init Spring Boot + PostgreSQL (cultures_db)</td>
+            <td>Init Symfony + PostgreSQL (auth_db)</td>
+            <td>Init Spring Boot + Python FastAPI</td>
+        </tr>
+        <tr>
+            <td><strong>J2</strong></td>
+            <td>Modèle Parcel JPA + Repository</td>
+            <td>Modèle Culture JPA (4 champs ML)</td>
+            <td>Entité User + Repository</td>
+            <td>Recherche modèle ML + dataset</td>
+        </tr>
+        <tr>
+            <td><strong>J3</strong></td>
+            <td>ParcelService + calcul profondeur_racines</td>
+            <td>CultureService + CRUD</td>
+            <td>Register (hash bcrypt)</td>
+            <td>Entraînement modèle (scikit-learn)</td>
+        </tr>
+        <tr>
+            <td><strong>J4</strong></td>
+            <td>ParcelController REST (5 endpoints)</td>
+            <td>CultureController REST (5 endpoints)</td>
+            <td>Login + génération JWT</td>
+            <td>Endpoint /predict FastAPI Python</td>
+        </tr>
+        <tr>
+            <td><strong>J5</strong></td>
+            <td>Tests Postman + validation + CORS</td>
+            <td>Tests Postman + filtre parcelId + CORS</td>
+            <td>Endpoint /me + refresh + CORS</td>
+            <td>PredictionService + intégration météo</td>
+        </tr>
+        <tr style="background: #dbeafe;">
+            <td><strong>J6</strong></td>
+            <td colspan="4" style="text-align:center; font-weight:700; color:#3b82f6;">
+                🔄 CHECKPOINT : Tous les backends doivent fonctionner. Test croisé Postman entre services.
+            </td>
+        </tr>
+        <tr>
+            <td><strong>J7</strong></td>
+            <td>Init Parcel Frontend React (Vite :3001)</td>
+            <td>Init Culture Frontend React (Vite :3002)</td>
+            <td>Init Auth Frontend React (Vite :3003)</td>
+            <td>Init AI Frontend React (Vite :3004)</td>
+        </tr>
+        <tr>
+            <td><strong>J8</strong></td>
+            <td>Formulaire parcelle + affichage cartes</td>
+            <td>Formulaire culture (enums agronomiques)</td>
+            <td>Page Login + Register</td>
+            <td>Formulaire saisie parcelle + lancer prédiction</td>
+        </tr>
+        <tr>
+            <td><strong>J9</strong></td>
+            <td>Dashboard parcelles + statistiques</td>
+            <td>Liste cultures + filtres + dashboard</td>
+            <td>Page profil + gestion token</td>
+            <td>Dashboard résultats prédictions + graphiques</td>
+        </tr>
+        <tr>
+            <td><strong>J10</strong></td>
+            <td>Polish UI Parcel Frontend</td>
+            <td>Polish UI Culture Frontend</td>
+            <td>Polish UI Auth Frontend</td>
+            <td>Polish UI AI Frontend</td>
+        </tr>
+        <tr style="background: #fef3c7;">
+            <td><strong>J11</strong></td>
+            <td colspan="4" style="text-align:center; font-weight:700; color:#d97706;">
+                🦍 KONG : Configuration kong.yml (routes + plugins JWT + rate limiting + CORS) + 🔴 Redis
+            </td>
+        </tr>
+        <tr style="background: #fef3c7;">
+            <td><strong>J12</strong></td>
+            <td colspan="4" style="text-align:center; font-weight:700; color:#d97706;">
+                🐳 DOCKER COMPOSE : Conteneuriser tous les services + docker-compose up
+            </td>
+        </tr>
+        <tr style="background: #fce7f3;">
+            <td><strong>J13</strong></td>
+            <td colspan="4" style="text-align:center; font-weight:700; color:#e11d48;">
+                🧪 TESTS INTÉGRATION : Flux complet Login → Parcelles → Cultures → Prédiction
+            </td>
+        </tr>
+        <tr>
+            <td><strong>J14</strong></td>
+            <td>🐛 Fix bugs + README.md</td>
+            <td>🐛 Fix bugs + README.md</td>
+            <td>🐛 Fix bugs + README.md</td>
+            <td>🐛 Fix bugs + README.md</td>
+        </tr>
+        <tr style="background: #d1fae5;">
+            <td><strong>J15</strong></td>
+            <td colspan="4" style="text-align:center; font-weight:700; color:#059669;">
+                🎉 DÉMO FINALE + Documentation + Push final sur GitHub
+            </td>
+        </tr>
+    </table>
+
+    <h3>Progression visuelle</h3>
+    <div style="margin: 15px 0;">
+        <div style="display:flex; gap:4px; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; width:80px; font-weight:700;">Backend</span>
+            <div style="flex:1; height:24px; border-radius:6px; background:#e5e7eb; overflow:hidden;">
+                <div
+                    style="width:33%; height:100%; background:linear-gradient(90deg,#10b981,#0d9488); border-radius:6px; display:flex; align-items:center; justify-content:center; color:white; font-size:10px; font-weight:700;">
+                    J1 → J5</div>
+            </div>
+        </div>
+        <div style="display:flex; gap:4px; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; width:80px; font-weight:700;">Frontend</span>
+            <div style="flex:1; height:24px; border-radius:6px; background:#e5e7eb; overflow:hidden;">
+                <div
+                    style="width:27%; height:100%; margin-left:40%; background:linear-gradient(90deg,#3b82f6,#6366f1); border-radius:6px; display:flex; align-items:center; justify-content:center; color:white; font-size:10px; font-weight:700;">
+                    J7 → J10</div>
+            </div>
+        </div>
+        <div style="display:flex; gap:4px; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; width:80px; font-weight:700;">Intégration</span>
+            <div style="flex:1; height:24px; border-radius:6px; background:#e5e7eb; overflow:hidden;">
+                <div
+                    style="width:20%; height:100%; margin-left:67%; background:linear-gradient(90deg,#f59e0b,#ef4444); border-radius:6px; display:flex; align-items:center; justify-content:center; color:white; font-size:10px; font-weight:700;">
+                    J11 → J13</div>
+            </div>
+        </div>
+        <div style="display:flex; gap:4px; align-items:center;">
+            <span style="font-size:12px; width:80px; font-weight:700;">Livraison</span>
+            <div style="flex:1; height:24px; border-radius:6px; background:#e5e7eb; overflow:hidden;">
+                <div
+                    style="width:13%; height:100%; margin-left:87%; background:linear-gradient(90deg,#059669,#10b981); border-radius:6px; display:flex; align-items:center; justify-content:center; color:white; font-size:10px; font-weight:700;">
+                    J14-15</div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Conditions de réussite en 15 jours</h3>
+
+    <div class="important-box">
+        <strong>🔴 OBLIGATOIRE pour tenir les délais :</strong>
+    </div>
+
+    <ol>
+        <li><strong>3-4h minimum de code par jour</strong> par personne</li>
+        <li><strong>Réunion rapide chaque soir (15 min)</strong> sur Discord/WhatsApp pour débloquer</li>
+        <li><strong>J6 = Checkpoint critique</strong> — si un backend ne marche pas à J6, il faut aider immédiatement
+        </li>
+        <li><strong>Ne pas chercher la perfection</strong> — MVP fonctionnel d'abord, polish après J10</li>
+        <li><strong>Formats JSON respectés dès J1</strong> (déjà définis dans ce document ✅)</li>
+        <li><strong>Git push chaque jour</strong> — ne jamais accumuler du code en local</li>
+    </ol>
+
+    <div style="margin-top: 40px; padding: 20px; text-align: center; color: #6b7280; border-top: 2px solid #e5e7eb;">
+        <p style="font-size: 14px; font-weight: 700;">IrriClim — Architecture &amp; Répartition v1.0</p>
+        <p style="font-size: 12px;">Document généré le 24 Février 2026</p>
+    </div>
+
+    <!-- ============ BOUTON IMPRIMER (pas en print) ============ -->
+    <div class="no-print" style="text-align: center; margin: 40px 0;">
+        <button onclick="window.print()" style="
+    padding: 14px 40px;
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+  ">
+            📄 Exporter en PDF (Ctrl+P → Enregistrer en PDF)
+        </button>
+    </div>
+
+</body>
+
+</html>
