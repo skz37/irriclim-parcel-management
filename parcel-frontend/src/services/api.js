@@ -6,7 +6,7 @@
 
 // Utiliser le port 8081 pour le développement direct
 // Utiliser le port 8000 quand Kong est démarré (docker-compose)
-const API_BASE_URL = 'http://localhost:8081/api/parcels';
+const API_BASE_URL = 'http://localhost:8000/api/parcels';
 
 // Service API — toutes les opérations CRUD
 export const parcelService = {
