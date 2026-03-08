@@ -13,13 +13,14 @@ services:
     environment:
       POSTGRES_USER: irriclim
       POSTGRES_PASSWORD: irriclim_pwd
+      POSTGRES_DB: parcels_db
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U irriclim"]
+      test: [ "CMD-SHELL", "pg_isready -U irriclim" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -33,7 +34,7 @@ services:
     volumes:
       - redisdata:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -48,8 +49,8 @@ services:
       KONG_PROXY_LISTEN: 0.0.0.0:8000
       KONG_ADMIN_LISTEN: 0.0.0.0:8001
     ports:
-      - "8000:8000"    # Proxy (frontends appellent ici)
-      - "8001:8001"    # Admin API
+      - "8000:8000" # Proxy (frontends appellent ici)
+      - "8001:8001" # Admin API
     volumes:
       - ./kong/kong.yml:/etc/kong/kong.yml
     depends_on:
@@ -73,6 +74,21 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  # ── 🌐 Parcel Frontend (Oussama — React :3000) ──
+  parcel-frontend:
+    build: ./parcel-frontend
+    container_name: irriclim-parcel-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./parcel-frontend:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - parcel-service
+      - kong
 
 volumes:
   pgdata:
