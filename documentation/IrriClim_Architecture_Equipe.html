@@ -55,6 +55,7 @@
             font-weight: 900;
             background: linear-gradient(135deg, #10b981, #0d9488, #06b6d4);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 5px;
         }
@@ -300,27 +301,27 @@
             </tr>
             <tr>
                 <td><strong>👨‍💻 Abdessamad</strong></td>
-                <td>Parcel Service + Parcel Frontend</td>
+                <td>Parcel Service + Module Frontend</td>
                 <td>Spring Boot + React</td>
-                <td><code>8081</code> / <code>3001</code></td>
+                <td><code>8081</code> / <code>3000</code></td>
             </tr>
             <tr>
                 <td><strong>👩‍💻 Amal</strong></td>
-                <td>Culture Service + Culture Frontend</td>
+                <td>Culture Service + Module Frontend</td>
                 <td>Spring Boot + React</td>
-                <td><code>8082</code> / <code>3002</code></td>
+                <td><code>8082</code> / <code>3000</code></td>
             </tr>
             <tr>
                 <td><strong>👨‍💻 Youssef</strong></td>
-                <td>Auth Service + Auth Frontend</td>
+                <td>Auth Service + Module Frontend</td>
                 <td>Symfony + React</td>
-                <td><code>8083</code> / <code>3003</code></td>
+                <td><code>8083</code> / <code>3000</code></td>
             </tr>
             <tr>
                 <td><strong>👨‍💻 Oussama</strong></td>
-                <td>AI Service + AI Frontend + Python Model</td>
+                <td>AI Service + Module Frontend + Python Model</td>
                 <td>Spring Boot + React + Python</td>
-                <td><code>8084</code> / <code>3004</code> / <code>5000</code></td>
+                <td><code>8084</code> / <code>3000</code> / <code>5000</code></td>
             </tr>
         </table>
     </div>
@@ -334,10 +335,7 @@
         <p style="font-weight:900; font-size:14px; margin-bottom:15px;">Vue d'ensemble des microservices</p>
 
         <div style="margin-bottom: 15px;">
-            <span class="flow-box" style="background:#10b981;">🖥️ Parcel Front :3001</span>
-            <span class="flow-box" style="background:#8b5cf6;">🖥️ Culture Front :3002</span>
-            <span class="flow-box" style="background:#ef4444;">🖥️ Auth Front :3003</span>
-            <span class="flow-box" style="background:#f59e0b;">🖥️ AI Front :3004</span>
+            <span class="flow-box" style="background:#3b82f6; padding: 12px 30px; font-size: 14px;">🖥️ Frontend React Unifié (Monolithe) :3000</span>
         </div>
         <div style="font-size:20px; color:#9ca3af;">↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; ↓</div>
         <div style="margin: 10px 0;">
@@ -357,7 +355,8 @@
         <div style="font-size:20px; color:#9ca3af;">↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; &nbsp; &nbsp; ↓
         </div>
         <div style="margin: 10px 0;">
-            <span class="flow-box" style="background:#0d9488;">🐘 PostgreSQL :5432</span>
+            <span class="flow-box" style="background:#0d9488;">🐘 PostgreSQL :5433</span>
+            <span class="flow-box" style="background:#336791;">👁️ pgAdmin :5050</span>
             <span class="flow-box" style="background:#dc2626;">🔴 Redis :6379</span>
             <span class="flow-box" style="background:#ea580c;">🐍 Python FastAPI :5000</span>
         </div>
@@ -367,9 +366,9 @@
     </div>
 
     <div class="info-box">
-        <strong>💡 Principe :</strong> Chaque frontend communique avec <strong>Kong</strong> (port 8000) qui route vers
+        <strong>💡 Principe :</strong> Le Frontend React unifié communique avec <strong>Kong</strong> (port 8000) qui route vers
         le bon backend.
-        Les frontends ne communiquent <strong>jamais</strong> directement avec les microservices backend.
+        Le frontend ne communique <strong>jamais</strong> directement avec les microservices backend.
         <strong>Redis</strong> est utilisé pour le cache JWT, le cache météo/prédictions AI et le rate limiting de
         Kong.<br />
         <strong>Oussama</strong> gère 3 services : AI Service (:8084), Weather Service (:8085), Planning Service
@@ -492,10 +491,7 @@ plugins:
   - name: cors
     config:
       origins:
-        - http://localhost:3001
-        - http://localhost:3002
-        - http://localhost:3003
-        - http://localhost:3004
+        - http://localhost:3000
       methods:
         - GET
         - POST
@@ -554,10 +550,10 @@ plugins:
         <p style="font-weight:900; font-size:14px; margin-bottom:15px;">Flux de données Parcel ↔ Culture</p>
 
         <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap;">
-            <!-- Culture Frontend -->
+            <!-- Culture Module -->
             <div
                 style="background:#f5f3ff; border:2px solid #8b5cf6; border-radius:12px; padding:15px; width:280px; text-align:left;">
-                <p style="font-weight:800; color:#8b5cf6; margin:0 0 10px;">🌾 Culture Frontend (:3002)</p>
+                <p style="font-weight:800; color:#8b5cf6; margin:0 0 10px;">🌾 Module Culture (Frontend :3000)</p>
                 <p style="font-size:11px; margin:4px 0;"><strong>1.</strong> Appelle <code>GET /api/parcels</code></p>
                 <p style="font-size:11px; margin:4px 0;"><strong>2.</strong> Affiche un <code>&lt;select&gt;</code> des
                     parcelles</p>
@@ -567,10 +563,10 @@ plugins:
                 </p>
             </div>
 
-            <!-- Parcel Frontend -->
+            <!-- Parcel Module -->
             <div
                 style="background:#f0fdfa; border:2px solid #10b981; border-radius:12px; padding:15px; width:280px; text-align:left;">
-                <p style="font-weight:800; color:#10b981; margin:0 0 10px;">🌱 Parcel Frontend (:3001)</p>
+                <p style="font-weight:800; color:#10b981; margin:0 0 10px;">🌱 Module Parcel (Frontend :3000)</p>
                 <p style="font-size:11px; margin:4px 0;"><strong>1.</strong> Affiche les détails d'une parcelle</p>
                 <p style="font-size:11px; margin:4px 0;"><strong>2.</strong> Appelle
                     <code>GET /api/cultures/parcel/{id}</code>
@@ -591,7 +587,7 @@ plugins:
 
     <p><strong>Dans le Culture Frontend</strong> — Charger la liste des parcelles pour le formulaire :</p>
     <pre>
-// culture-frontend/src/services/api.js
+// frontend/src/services/cultureApi.js
 const API = "http://localhost:8000";   // Kong API Gateway
 
 // Charger toutes les parcelles (pour le &lt;select&gt;)
@@ -609,7 +605,7 @@ export const creerCulture = (culture) =>
 
     <p><strong>Dans le Parcel Frontend</strong> — Afficher les cultures d'une parcelle :</p>
     <pre>
-// parcel-frontend/src/services/api.js
+// frontend/src/services/parcelApi.js
 const API = "http://localhost:8000";   // Kong API Gateway
 
 // Charger les cultures liées à une parcelle
@@ -638,96 +634,38 @@ export const recupererCulturesParParcelle = (parcelleId) =>
 
     <pre>
 irriclim/
+├── package.json
 ├── README.md
-├── docker-compose.yml
-├── init-db.sql
 ├── .github/workflows/ci.yml
 │
-├── kong/                          ← Configuration Kong (partagé)
-│   └── kong.yml                    (déclaratif, routes + plugins)
+├── infra/                     ← Infrastructures partagées
+│   ├── docker-compose.yml      (PostgreSQL :5433, pgAdmin :5050, Redis)
+│   └── init-db.sql
 │
+├── gateway/                   ← API Gateway
+│   └── kong/
+│       └── kong.yml
+│
+├── frontend/                  ← 🌐 Frontend React Unifié :3000 (partagé par tous)
 │
 │   ═══════════ ABDESSAMAD ═══════════
 │
-├── parcel-service/            ← Backend Spring Boot
-│   ├── pom.xml
-│   └── src/.../parcel/
-│       ├── controller/ParcelController.java
-│       ├── service/ParcelService.java
-│       ├── model/Parcel.java
-│       ├── repository/ParcelRepository.java
-│       └── dto/ParcelRequest.java
-│
-├── parcel-frontend/           ← Frontend React (:3001)
-│   ├── package.json
-│   ├── vite.config.js
-│   └── src/
-│       ├── App.jsx
-│       ├── components/
-│       └── services/api.js
-│
+├── services/parcel-service/   ← Backend Spring Boot :8081
 │
 │   ═══════════ AMAL ═══════════
 │
-├── culture-service/           ← Backend Spring Boot
-│   ├── pom.xml
-│   └── src/.../culture/
-│       ├── controller/CultureController.java
-│       ├── service/CultureService.java
-│       ├── model/Culture.java
-│       └── repository/CultureRepository.java
-│
-├── culture-frontend/          ← Frontend React (:3002)
-│   ├── package.json
-│   ├── vite.config.js
-│   └── src/
-│       ├── App.jsx
-│       ├── components/
-│       └── services/api.js
-│
+├── services/culture-service/  ← Backend Spring Boot :8082
 │
 │   ═══════════ YOUSSEF ═══════════
 │
-├── auth-service/              ← Backend Symfony
-│   ├── composer.json
-│   └── src/
-│       ├── Controller/AuthController.php
-│       ├── Entity/User.php
-│       └── Security/JwtAuthenticator.php
-│
-├── auth-frontend/             ← Frontend React (:3003)
-│   ├── package.json
-│   ├── vite.config.js
-│   └── src/
-│       ├── App.jsx  (Login, Register, Profil)
-│       ├── components/
-│       └── services/api.js
-│
+├── services/auth-service/     ← Backend Symfony :8083
 │
 │   ═══════════ OUSSAMA ═══════════
 │
-├── ai-service/                ← Backend Spring Boot
-│   ├── pom.xml
-│   └── src/.../ai/
-│       ├── controller/PredictionController.java
-│       ├── service/PredictionService.java
-│       └── client/PythonModelClient.java
-│
-├── ai-frontend/               ← Frontend React (:3004)
-│   ├── package.json
-│   ├── vite.config.js
-│   └── src/
-│       ├── App.jsx  (Dashboard prédictions)
-│       ├── components/
-│       └── services/api.js
-│
-└── ai-model/                  ← Python (FastAPI :5000)
-    ├── requirements.txt
-    ├── app.py
-    └── model/
-        ├── train.py
-        ├── predict.py
-        └── irrigation_model.pkl
+├── services/ai-service/       ← Backend Spring Boot :8084
+├── services/weather-service/  ← Backend Spring Boot :8085
+├── services/planning-service/ ← Backend Spring Boot :8086
+└── ai/ai-model/               ← Python (FastAPI :5000)
 </pre>
 
     <!-- ========== PAGE 4 : RÉPARTITION DÉTAILLÉE ========== -->
@@ -745,7 +683,7 @@ irriclim/
         <h3>Responsabilités</h3>
         <ul>
             <li><strong>Parcel Service (Spring Boot :8081)</strong> — CRUD complet des parcelles</li>
-            <li><strong>Parcel Frontend (React :3001)</strong> — Interface pour la gestion des parcelles</li>
+            <li><strong>Module Parcel (Frontend unifié :3000)</strong> — Interface pour la gestion des parcelles</li>
             <li><strong>Kong</strong> — Configuration initiale du fichier kong.yml (partagé avec l'équipe)</li>
         </ul>
 
@@ -877,9 +815,9 @@ irriclim/
             <li>Créer le ParcelController (REST)</li>
             <li>Ajouter la validation des données (Bean Validation)</li>
             <li>Configurer CORS</li>
-            <li>Développer le Parcel Frontend React (formulaires, cartes, dashboard parcelles)</li>
+            <li>Créer le module Parcel dans le Frontend unifié (formulaires, cartes, dashboard parcelles)</li>
             <li>Intégrer les appels API vers le Gateway depuis le frontend</li>
-            <li>Configurer vite.config.js (port 3001)</li>
+            <li>Configurer les routes React-Router pour la section Parcelles</li>
             <li>Configurer le docker-compose</li>
         </ul>
     </div>
@@ -894,7 +832,7 @@ irriclim/
         <ul>
             <li><strong>Culture Service (Spring Boot :8082)</strong> — Fournit les paramètres agronomiques pour le
                 modèle ML</li>
-            <li><strong>Culture Frontend (React :3002)</strong> — Interface pour la gestion des paramètres de culture
+            <li><strong>Module Culture (Frontend unifié :3000)</strong> — Interface pour la gestion des paramètres de culture
             </li>
             <li>Gestion des types d'agrumes, saisons, stades phénologiques et coefficients culturaux</li>
         </ul>
@@ -997,8 +935,8 @@ irriclim/
             <li>Créer le CultureController (REST)</li>
             <li>Ajouter l'endpoint pour filtrer par parcelId</li>
             <li>Configurer CORS</li>
-            <li>Développer le Culture Frontend React (liste cultures, formulaires, filtres)</li>
-            <li>Configurer vite.config.js (port 3002)</li>
+            <li>Créer le module Culture dans le Frontend unifié (liste cultures, formulaires, filtres)</li>
+            <li>Configurer les routes React-Router pour la section Cultures</li>
             <li>Tester avec Postman</li>
         </ul>
     </div>
@@ -1014,7 +952,7 @@ irriclim/
         <h3>Responsabilités</h3>
         <ul>
             <li><strong>Auth Service (Symfony :8083)</strong> — Authentification et gestion des utilisateurs</li>
-            <li><strong>Auth Frontend (React :3003)</strong> — Pages Login, Register, Profil</li>
+            <li><strong>Module Auth (Frontend unifié :3000)</strong> — Pages Login, Register, Profil</li>
             <li>Génération et validation de JWT tokens</li>
             <li>Protection des routes via l'API Gateway</li>
         </ul>
@@ -1105,8 +1043,8 @@ irriclim/
             <li>Implémenter le login avec génération JWT</li>
             <li>Créer l'endpoint /me (profil)</li>
             <li>Configurer CORS</li>
-            <li>Développer le Auth Frontend React (page login, register, profil utilisateur)</li>
-            <li>Configurer vite.config.js (port 3003)</li>
+            <li>Créer le module Auth dans le Frontend unifié (page login, register, profil utilisateur)</li>
+            <li>Configurer les routes React-Router pour la section Auth</li>
             <li>Tester avec Postman</li>
         </ul>
     </div>
@@ -1127,12 +1065,12 @@ irriclim/
                 Open-Meteo + cache Redis</li>
             <li><strong>Planning Service (Spring Boot :8086)</strong> — Orchestrateur : Weather → AI → persiste le
                 planning</li>
-            <li><strong>AI Frontend (React :3004)</strong> — Dashboard prédictions, graphiques, saisie parcelle</li>
+            <li><strong>Module AI (Frontend unifié :3000)</strong> — Dashboard prédictions, graphiques, saisie parcelle</li>
         </ul>
 
         <h3>Flux de bout en bout (15 jours)</h3>
         <pre>
-[React UI :3004]
+[Frontend React unifié :3000]
       |
       v
 [Planning Service :8086] ─── (1) GET météo ──→ [Weather Service :8085] ──→ (Open-Meteo API)
@@ -1276,7 +1214,7 @@ irriclim/
         <!-- PLANNING SERVICE -->
         <h3 style="color:#7c3aed;">📋 Planning Service (Spring Boot :8086) — Orchestration</h3>
         <ul>
-            <li>Expose l'API utilisée par l'interface React (:3004)</li>
+            <li>Expose l'API utilisée par le Frontend React unifié (:3000)</li>
             <li>Récupère les infos parcelle/culture (via les services de l'équipe) puis appelle le Weather Service</li>
             <li>Compose le payload complet et appelle l'AI Service pour obtenir les prédictions</li>
             <li>Persiste le planning dans PostgreSQL, gère l'historique et l'audit</li>
@@ -1326,8 +1264,8 @@ irriclim/
             <li>Configurer le cache Redis (Spring Cache, TTL 6h/24h)</li>
             <li>Créer le Planning Service Spring Boot (:8086)</li>
             <li>Implémenter l'orchestration : Weather → AI → PostgreSQL</li>
-            <li>Développer le AI Frontend React (:3004) — dashboard, graphiques, saisie parcelle</li>
-            <li>Configurer vite.config.js (port 3004)</li>
+            <li>Créer le module AI dans le Frontend unifié — dashboard, graphiques, saisie parcelle</li>
+            <li>Configurer les routes React-Router pour le module AI</li>
             <li>Tester le flux end-to-end : Planning → Weather → AI → résultat</li>
         </ul>
     </div>
@@ -1348,14 +1286,14 @@ cd irriclim
 
     <h3>Étape 2 : Créer la structure de base</h3>
     <pre>
-mkdir kong
-mkdir parcel-service parcel-frontend
-mkdir culture-service culture-frontend
-mkdir auth-service auth-frontend
-mkdir ai-service ai-frontend ai-model weather-service planning-service
-touch docker-compose.yml init-db.sql README.md
+mkdir gateway frontend services infra ai
+mkdir services/parcel-service
+mkdir services/culture-service
+mkdir services/auth-service
+mkdir services/ai-service services/weather-service services/planning-service ai/ai-model
+touch infra/docker-compose.yml infra/init-db.sql package.json README.md
 git add .
-git commit -m "init: structure monorepo"
+git commit -m "init: structure monorepo clean (NPM Workspaces)"
 git push origin main
 </pre>
 
@@ -1375,10 +1313,8 @@ git checkout -b feature/ai
 </pre>
 
     <div class="info-box">
-        <strong>📁 Rappel :</strong> Chaque membre travaille dans <strong>ses dossiers</strong> :
-        backends (<code>*-service/</code>) + frontend (<code>*-frontend/</code>).
-        Oussama travaille dans <strong>5 dossiers</strong> : <code>ai-service/</code>, <code>ai-frontend/</code>,
-        <code>ai-model/</code>, <code>weather-service/</code>, <code>planning-service/</code>.
+        <strong>📁 Rappel :</strong> Les backends sont séparés (<code>*-service/</code>), mais le <strong>frontend est unifié</strong> (<code>frontend/</code>).
+        Tous les membres collaborent sur le même dossier <code>frontend/</code> en créant des sous-dossiers par module (ex: <code>src/pages/parcel</code>).
     </div>
 
     <h3>Étape 4 : Workflow Git quotidien</h3>
@@ -1481,10 +1417,21 @@ services:
       POSTGRES_USER: irriclim
       POSTGRES_PASSWORD: irriclim_pwd
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # ── 👁️ pgAdmin (Interface Graphique) ──
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@irriclim.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
 
   # ── 🔴 Redis (cache + rate limiting) ──
   redis:
@@ -1506,7 +1453,7 @@ services:
       - "8000:8000"    # Proxy (frontends appellent ici)
       - "8001:8001"    # Admin API
     volumes:
-      - ./kong/kong.yml:/etc/kong/kong.yml
+      - ../gateway/kong/kong.yml:/etc/kong/kong.yml
     depends_on:
       - redis
       - parcel-service
@@ -1518,7 +1465,7 @@ services:
 
   # ── Parcel Frontend (Abdessamad) ──
   parcel-frontend:
-    build: ./parcel-frontend
+    build: ../frontends/parcel-ui
     ports:
       - "3001:3001"
     depends_on:
@@ -1526,7 +1473,7 @@ services:
 
   # ── Culture Frontend (Amal) ──
   culture-frontend:
-    build: ./culture-frontend
+    build: ../frontends/culture-ui
     ports:
       - "3002:3002"
     depends_on:
@@ -1534,7 +1481,7 @@ services:
 
   # ── Auth Frontend (Youssef) ──
   auth-frontend:
-    build: ./auth-frontend
+    build: ../frontends/auth-ui
     ports:
       - "3003:3003"
     depends_on:
@@ -1542,7 +1489,7 @@ services:
 
   # ── AI Frontend (Oussama) ──
   ai-frontend:
-    build: ./ai-frontend
+    build: ../frontends/ai-dashboard
     ports:
       - "3004:3004"
     depends_on:
@@ -1550,7 +1497,7 @@ services:
 
   # ── Parcel Service (Abdessamad) ──
   parcel-service:
-    build: ./parcel-service
+    build: ../services/parcel-service
     ports:
       - "8081:8081"
     environment:
@@ -1565,7 +1512,7 @@ services:
 
   # ── Culture Service (Amal) ──
   culture-service:
-    build: ./culture-service
+    build: ../services/culture-service
     ports:
       - "8082:8082"
     environment:
@@ -1580,7 +1527,7 @@ services:
 
   # ── Auth Service (Youssef) ──
   auth-service:
-    build: ./auth-service
+    build: ../services/auth-service
     ports:
       - "8083:8083"
     environment:
@@ -1593,7 +1540,7 @@ services:
 
   # ── AI Service (Oussama) ──
   ai-service:
-    build: ./ai-service
+    build: ../services/ai-service
     ports:
       - "8084:8084"
     environment:
@@ -1605,13 +1552,13 @@ services:
 
   # ── Python AI Model (Oussama) ──
   ai-model:
-    build: ./ai-model
+    build: ../ai/ai-model
     ports:
       - "5000:5000"
 
   # ── Weather Service (Oussama) ──
   weather-service:
-    build: ./weather-service
+    build: ../services/weather-service
     ports:
       - "8085:8085"
     environment:
@@ -1622,7 +1569,7 @@ services:
 
   # ── Planning Service (Oussama) ──
   planning-service:
-    build: ./planning-service
+    build: ../services/planning-service
     ports:
       - "8086:8086"
     environment:
@@ -1649,10 +1596,14 @@ CREATE DATABASE planning_db;
 
     <h3>Commandes pour lancer</h3>
     <pre>
-# Construire et démarrer tous les services
-docker-compose up --build
+# 1. Initialiser les packages NPM (Workspaces) à la racine du projet
+npm install
 
-# Arrêter
+# 2. Construire et démarrer tous les services avec Docker
+cd infra
+docker-compose up -d --build
+
+# Arrêter (depuis le dossier infra)
 docker-compose down
 
 # Voir les logs d'un service

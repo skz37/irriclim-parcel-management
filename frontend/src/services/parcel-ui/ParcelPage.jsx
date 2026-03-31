@@ -5,10 +5,9 @@ import {
   X, Save, AlertCircle, Map, Grid, Maximize2, Layers,
   TrendingUp, Activity, CheckCircle2
 } from 'lucide-react';
-import { parcelService, convertBackendToFrontend, convertFrontendToBackend } from './services/api';
-import Sidebar from './components/Sidebar';
+import { parcelService, convertBackendToFrontend, convertFrontendToBackend } from './api';
 
-const App = () => {
+const ParcelPage = () => {
   const [parcels, setParcels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -172,9 +171,7 @@ const App = () => {
   const totalArbres = parcels.reduce((sum, parcel) => sum + (parseInt(parcel.densite_arbres_ha || 0) * parseFloat(parcel.surface_ha || 0)), 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 flex overflow-hidden">
-      <Sidebar />
-      <div className="flex-1 p-4 md:p-8 relative overflow-y-auto h-screen w-full">
+    <div className="flex-1 p-4 md:p-8 relative overflow-y-auto h-screen w-full bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
         {/* Decorative background elements */}
         <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-30">
           <div className="absolute top-0 left-0 w-full h-full">
@@ -835,9 +832,8 @@ const App = () => {
           animation: scale-in 0.3s ease-out;
         }
       `}</style>
-      </div>
     </div>
   );
 };
 
-export default App;
+export default ParcelPage;

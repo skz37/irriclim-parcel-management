@@ -8,7 +8,17 @@
 -- Assurez-vous d'exécuter ce script EN ÉTANT CONNECTÉ à parcels_db !
 
 -- ═══════════════════════════════════════════════
--- Table : parcelles
+-- Création des bases de données pour les autres services
+-- Ces bases seront utilisées lorsque vos collègues vous enverront leur code.
+-- ═══════════════════════════════════════════════
+CREATE DATABASE cultures_db;
+CREATE DATABASE auth_db;
+CREATE DATABASE ai_db;
+CREATE DATABASE weather_db;
+CREATE DATABASE planning_db;
+
+-- ═══════════════════════════════════════════════
+-- Table : parcelles (dans parcels_db)
 -- ═══════════════════════════════════════════════
 CREATE TABLE IF NOT EXISTS parcelles (
     id                    BIGSERIAL PRIMARY KEY,

@@ -1,0 +1,8 @@
+{
+  "name": "irriclim-parcel-management",
+  "private": true,
+  "scripts": {
+    "start-frontend": "cd frontend && npm run dev",
+    "install-frontend": "cd frontend && npm install"
+  }
+}

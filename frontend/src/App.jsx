@@ -1,0 +1,36 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import Sidebar from './components/Sidebar';
+import ParcelPage from './services/parcel-ui/ParcelPage';
+
+// Placeholder pour les autres services non encore migrés
+const Placeholder = ({ title }) => (
+  <div className="flex-1 p-8 h-screen overflow-y-auto bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+    <div className="max-w-7xl mx-auto flex items-center justify-center h-full">
+      <div className="bg-white/80 backdrop-blur-xl p-10 rounded-2xl shadow-xl border border-white/20 text-center">
+        <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-cyan-600 mb-4">{title}</h1>
+        <p className="text-gray-600 text-lg">En cours d'intégration dans l'interface unifiée.</p>
+      </div>
+    </div>
+  </div>
+);
+
+const App = () => {
+  return (
+    <Router>
+      <div className="min-h-screen bg-emerald-50 flex overflow-hidden w-full">
+        <Sidebar />
+        <Routes>
+          <Route path="/" element={<Navigate to="/parcelles" replace />} />
+          <Route path="/parcelles" element={<ParcelPage />} />
+          <Route path="/cultures" element={<Placeholder title="Service Cultures" />} />
+          <Route path="/meteo" element={<Placeholder title="Météo & Climat (AI Dashboard)" />} />
+          <Route path="/planification" element={<Placeholder title="Planification Eau" />} />
+          <Route path="/compte" element={<Placeholder title="Mon Compte (Auth)" />} />
+        </Routes>
+      </div>
+    </Router>
+  );
+};
+
+export default App;

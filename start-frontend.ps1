@@ -26,4 +26,5 @@ Write-Host "[INFO] Démarrage du serveur de développement Vite..." -ForegroundC
 Write-Host "Frontend sera accessible sur: http://localhost:5173" -ForegroundColor Green
 Write-Host ""
 
+cd frontend
 npm run dev
