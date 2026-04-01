@@ -12,9 +12,9 @@ spring:
 
   # ── PostgreSQL ──
   datasource:
-    url: jdbc:postgresql://127.0.0.1:5432/parcels_db
-    username: postgres
-    password: "123456"
+    url: jdbc:postgresql://${DB_HOST:postgres}:5432/parcels_db
+    username: ${DB_USER:irriclim}
+    password: ${DB_PWD:irriclim_pwd}
     driver-class-name: org.postgresql.Driver
 
   # ── JPA / Hibernate ──
@@ -29,7 +29,7 @@ spring:
 
   # ── Jackson (JSON) ──
   jackson:
-    property-naming-strategy: SNAKE_CASE
+    property-naming-strategy: LOWER_CAMEL_CASE # Standard React
     serialization:
       write-dates-as-timestamps: false
 
@@ -38,3 +38,4 @@ logging:
   level:
     com.irriclim: DEBUG
     org.hibernate.SQL: DEBUG
+

@@ -82,11 +82,19 @@ services:
       SPRING_DATASOURCE_PASSWORD: irriclim_pwd
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
+      DB_HOST: postgres
+      DB_USER: irriclim
+      DB_PWD: irriclim_pwd
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   # ── 🌐 Parcel Frontend (Oussama — React :3000) ──
   frontend:
@@ -100,30 +108,41 @@ services:
     environment:
       - CHOKIDAR_USEPOLLING=true
     depends_on:
-      - parcel-service
-      - kong
+      parcel-service:
+        condition: service_healthy
+      kong:
+        condition: service_started
 
   # ══════════════════════════════════════════════════════════════════════════
   # 🚧 SERVICES DES COLLÈGUES (À décommenter lorsqu'ils auront fourni le code)
   # ══════════════════════════════════════════════════════════════════════════
   
   # ── 🌾 Culture Service (Amal — Spring Boot :8082) ──
-  #culture-service:
-  #  build: ../services/culture-service
-  #  container_name: irriclim-culture-service
-  #  ports:
-  #    - "8082:8082"
-  #  environment:
-  #    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cultures_db
-  #    SPRING_DATASOURCE_USERNAME: irriclim
-  #    SPRING_DATASOURCE_PASSWORD: irriclim_pwd
-  #    SPRING_REDIS_HOST: redis
-  #    SPRING_REDIS_PORT: 6379
-  #  depends_on:
-  #    postgres:
-  #      condition: service_healthy
-  #    redis:
-  #      condition: service_healthy
+  culture-service:
+    build: ../services/culture-service
+    container_name: irriclim-culture-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cultures_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      DB_HOST: postgres
+      DB_USER: irriclim
+      DB_PWD: irriclim_pwd
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
 
   # ── 🔐 Auth Service (Youssef — Symfony :8083) ──
   #auth-service:

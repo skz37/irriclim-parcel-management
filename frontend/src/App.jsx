@@ -2,6 +2,8 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import ParcelPage from './services/parcel-ui/ParcelPage';
+import CulturePage from './services/culture-ui/CulturePage';
+import AccueilPage from './services/accueil-ui/AccueilPage';
 
 // Placeholder pour les autres services non encore migrés
 const Placeholder = ({ title }) => (
@@ -21,9 +23,10 @@ const App = () => {
       <div className="min-h-screen bg-emerald-50 flex overflow-hidden w-full">
         <Sidebar />
         <Routes>
-          <Route path="/" element={<Navigate to="/parcelles" replace />} />
+          <Route path="/" element={<Navigate to="/accueil" replace />} />
+          <Route path="/accueil" element={<AccueilPage />} />
           <Route path="/parcelles" element={<ParcelPage />} />
-          <Route path="/cultures" element={<Placeholder title="Service Cultures" />} />
+          <Route path="/cultures" element={<CulturePage />} />
           <Route path="/meteo" element={<Placeholder title="Météo & Climat (AI Dashboard)" />} />
           <Route path="/planification" element={<Placeholder title="Planification Eau" />} />
           <Route path="/compte" element={<Placeholder title="Mon Compte (Auth)" />} />
@@ -32,5 +35,7 @@ const App = () => {
     </Router>
   );
 };
+
+
 
 export default App;

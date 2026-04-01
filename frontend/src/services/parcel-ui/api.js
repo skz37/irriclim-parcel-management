@@ -84,19 +84,19 @@ export const parcelService = {
 
 // Convertir les données du backend vers le format frontend
 export const convertirVersFrontend = (parcelle) => ({
-  ...parcelle, // garde les autres champs existants au cas où
+  ...parcelle,
   id: parcelle.id,
   name: parcelle.nom,
-  surface_ha: parseFloat(parcelle.surface_ha ?? 0),
-  densite_arbres_ha: parseInt(parcelle.densite_arbres_ha ?? 0),
-  profondeur_racines_cm: parseInt(parcelle.profondeur_racines_cm ?? 0),
-  date_plantation: parcelle.date_plantation ?? null,
+  surface_ha: parseFloat(parcelle.surfaceHa ?? parcelle.surface_ha ?? 0),
+  densite_arbres_ha: parseInt(parcelle.densiteArbresHa ?? parcelle.densite_arbres_ha ?? 0),
+  profondeur_racines_cm: parseInt(parcelle.profondeurRacinesCm ?? parcelle.profondeur_racines_cm ?? 0),
+  date_plantation: parcelle.datePlantation ?? parcelle.date_plantation ?? null,
   lat: parseFloat(parcelle.latitude ?? 0),
   lon: parseFloat(parcelle.longitude ?? 0),
   address: parcelle.adresse,
-  irrigation: parcelle.type_irrigation,
-  soilType: parcelle.type_sol,
-  crops: parcelle.cultures ? parcelle.cultures.split(',').map(c => c.trim()).filter(c => c) : [],
+  irrigation: parcelle.typeIrrigation ?? parcelle.type_irrigation,
+  soilType: parcelle.typeSol ?? parcelle.type_sol,
+  crops: parcelle.cultures ? (typeof parcelle.cultures === 'string' ? parcelle.cultures.split(',').map(c => c.trim()).filter(c => c) : parcelle.cultures) : [],
   status: parcelle.statut,
   color: parcelle.couleur,
   notes: parcelle.notes
@@ -106,19 +106,20 @@ export const convertirVersFrontend = (parcelle) => ({
 export const convertirVersBackend = (parcelle) => ({
   id: parcelle.id,
   nom: parcelle.name,
-  surface_ha: parseFloat(parcelle.surface_ha),
-  densite_arbres_ha: parseInt(parcelle.densite_arbres_ha),
-  date_plantation: parcelle.date_plantation,
+  surfaceHa: parseFloat(parcelle.surface_ha),
+  densiteArbresHa: parseInt(parcelle.densite_arbres_ha),
+  datePlantation: parcelle.date_plantation,
   latitude: parseFloat(parcelle.lat),
   longitude: parseFloat(parcelle.lon),
   adresse: parcelle.address,
-  type_sol: parcelle.soilType,
-  type_irrigation: parcelle.irrigation,
+  typeSol: parcelle.soilType,
+  typeIrrigation: parcelle.irrigation,
   cultures: Array.isArray(parcelle.crops) ? parcelle.crops.join(', ') : parcelle.crops,
   statut: parcelle.status,
   couleur: parcelle.color,
   notes: parcelle.notes,
 });
+
 
 // ═══════════════════════════════════════════════
 // Rétro-compatibilité (ancien nommage anglais)

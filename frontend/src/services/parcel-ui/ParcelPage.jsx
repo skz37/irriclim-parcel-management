@@ -6,11 +6,15 @@ import {
   TrendingUp, Activity, CheckCircle2
 } from 'lucide-react';
 import { parcelService, convertBackendToFrontend, convertFrontendToBackend } from './api';
+import { cultureService } from '../culture-ui/api';
+
 
 const ParcelPage = () => {
   const [parcels, setParcels] = useState([]);
+  const [cultures, setCultures] = useState({}); // { parcelId: [cultures] }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
 
   // Load parcels from API on component mount
   useEffect(() => {
@@ -24,6 +28,9 @@ const ParcelPage = () => {
       const data = await parcelService.recupererToutesParcelles();
       const convertedParcels = data.map(convertBackendToFrontend);
       setParcels(convertedParcels);
+      
+      // Load cultures for all parcels
+      loadAllCultures();
     } catch (err) {
       console.error('Erreur lors du chargement des parcelles:', err);
       setError(err.message);
@@ -31,6 +38,21 @@ const ParcelPage = () => {
       setLoading(false);
     }
   };
+
+  const loadAllCultures = async () => {
+    try {
+      const allCultures = await cultureService.recupererToutesCultures();
+      const culturesByParcel = allCultures.reduce((acc, culture) => {
+        if (!acc[culture.parcelleId]) acc[culture.parcelleId] = [];
+        acc[culture.parcelleId].push(culture);
+        return acc;
+      }, {});
+      setCultures(culturesByParcel);
+    } catch (err) {
+      console.error('Erreur lors du chargement des cultures:', err);
+    }
+  };
+
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingParcel, setEditingParcel] = useState(null);
@@ -401,22 +423,32 @@ const ParcelPage = () => {
                     </div>
 
                     {/* Cultures */}
+                     {/* Cultures (Service Amal) */}
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         <Sun className="text-amber-500" size={16} />
                         <span className="text-sm font-semibold text-gray-700">Cultures:</span>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {(parcel.crops || []).map((crop, idx) => (
-                          <span
-                            key={idx}
-                            className="px-3 py-1 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 rounded-full text-xs font-semibold border border-amber-200"
-                          >
-                            {crop}
-                          </span>
-                        ))}
+                        {(cultures[parcel.id] || []).length > 0 ? (
+                          cultures[parcel.id].map((culture) => (
+                            <div
+                              key={culture.id}
+                              className="px-3 py-2 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-amber-900">{culture.typeAgrume}</span>
+                                <span className="text-[10px] px-1.5 py-0.5 bg-amber-200 rounded text-amber-800 uppercase">{culture.saison}</span>
+                              </div>
+                              <p className="text-[10px] text-amber-700 mt-0.5">{culture.stadePhenologique}</p>
+                            </div>
+                          ))
+                        ) : (
+                          <span className="text-xs text-gray-400 italic">Aucune culture enregistrée</span>
+                        )}
                       </div>
                     </div>
+
 
                     {/* Notes */}
                     {parcel.notes && (

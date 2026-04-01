@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test CORS - Culture Service API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #7c8cd2 0%, #4ba28c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .instructions h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #66ead4 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        #result {
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 100px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .status.success {
+            background: #28a745;
+            color: white;
+        }
+
+        .status.error {
+            background: #dc3545;
+            color: white;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧪 Test CORS - Culture Service API</h1>
+
+        <div class="instructions">
+            <h3>📋 Instructions :</h3>
+            <ol>
+                <li>Assurez-vous que Spring Boot tourne sur <strong>http://localhost:8080</strong></li>
+                <li>Cliquez sur les boutons ci-dessous pour tester les requêtes</li>
+                <li>Vérifiez les résultats dans la zone ci-dessous</li>
+            </ol>
+        </div>
+
+        <div class="button-group">
+            <button onclick="testGet()">Test GET - Statistiques</button>
+            <button onclick="testPost()">Test POST - Créer Culture</button>
+            <button onclick="testPatch()">Test PATCH - Modifier Culture</button>
+            <button onclick="testDelete()">Test DELETE - Supprimer Culture</button>
+            <button class="clear-btn" onclick="clearResult()">Effacer</button>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        const resultDiv = document.getElementById('result');
+
+        function displayResult(title, status, data, error = null) {
+            const statusClass = error ? 'error' : 'success';
+            const statusText = error ? 'ERROR' : 'SUCCESS';
+
+            resultDiv.className = statusClass;
+            resultDiv.innerHTML = `
+                <div class="status ${statusClass}">⚡ ${statusText} - ${title}</div>
+                ${error ? `<p><strong>Erreur:</strong> ${error}</p>` : ''}
+                ${data ? `<pre>${JSON.stringify(data, null, 2)}</pre>` : ''}
+            `;
+        }
+
+        function clearResult() {
+            resultDiv.className = '';
+            resultDiv.innerHTML = '<p style="color: #999;">Les résultats s\'afficheront ici...</p>';
+        }
+
+        async function testGet() {
+            try {
+                const response = await fetch(`${API_BASE}/cultures/statistiques?userId=testUser`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                displayResult('GET', response.status, data);
+            } catch (error) {
+                displayResult('GET', 'ERROR', null, error.message);
+            }
+        }
+
+        async function testPost() {
+            try {
+                const newCulture = {
+                    nom: "Tomate",
+                    variete: "Cœur de bœuf",
+                    datePlantation: "2024-01-15",
+                    dateRecoltePrevue: "2024-05-15",
+                    surfaceHectares: 0.5,
+                    emplacement: "Parcelle A",
+                    statut: "En croissance",
+                    besoinsEau: "Moyen",
+                    temperatureOptimale: "20-25°C",
+                    userId: "testUser"
+                };
+
+                const response = await fetch(`${API_BASE}/cultures`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(newCulture)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                displayResult('POST', response.status, data);
+            } catch (error) {
+                displayResult('POST', 'ERROR', null, error.message);
+            }
+        }
+
+        async function testPatch() {
+            try {
+                // First, get an existing culture
+                const getResponse = await fetch(`${API_BASE}/cultures?userId=testUser`);
+                const cultures = await getResponse.json();
+
+                if (cultures.length === 0) {
+                    throw new Error('Aucune culture trouvée. Créez-en une d\'abord avec POST.');
+                }
+
+                const cultureId = cultures[0].id;
+                const updates = {
+                    statut: "Récolté",
+                    notes: "Test de modification PATCH"
+                };
+
+                const response = await fetch(`${API_BASE}/cultures/${cultureId}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(updates)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                displayResult('PATCH', response.status, data);
+            } catch (error) {
+                displayResult('PATCH', 'ERROR', null, error.message);
+            }
+        }
+
+        async function testDelete() {
+            try {
+                // First, get an existing culture
+                const getResponse = await fetch(`${API_BASE}/cultures?userId=testUser`);
+                const cultures = await getResponse.json();
+
+                if (cultures.length === 0) {
+                    throw new Error('Aucune culture trouvée. Créez-en une d\'abord avec POST.');
+                }
+
+                const cultureId = cultures[cultures.length - 1].id; // Delete the last one
+
+                const response = await fetch(`${API_BASE}/cultures/${cultureId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                displayResult('DELETE', response.status, { message: `Culture ${cultureId} supprimée avec succès` });
+            } catch (error) {
+                displayResult('DELETE', 'ERROR', null, error.message);
+            }
+        }
+
+        // Initialize
+        clearResult();
+    </script>
+</body>
+
+</html>
