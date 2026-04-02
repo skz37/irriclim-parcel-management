@@ -1,0 +1,200 @@
+# ═══════════════════════════════════════════════
+# IrriClim — Docker Compose Global
+# Démarre : PostgreSQL, Redis, Kong, et tous les Services actifs
+# ═══════════════════════════════════════════════
+
+version: '3.8'
+
+services:
+  # ── 🐘 PostgreSQL ──
+  postgres:
+    image: postgres:16
+    container_name: irriclim-postgres
+    environment:
+      POSTGRES_USER: irriclim
+      POSTGRES_PASSWORD: irriclim_pwd
+      POSTGRES_DB: parcels_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U irriclim" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── 👁️ pgAdmin (Interface Graphique pour PostgreSQL) ──
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: irriclim-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@irriclim.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── 🔴 Redis (cache + rate limiting) ──
+  redis:
+    image: redis:7-alpine
+    container_name: irriclim-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── 🦍 Kong API Gateway ──
+  kong:
+    image: kong:3.6
+    container_name: irriclim-kong
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001
+    ports:
+      - "8000:8000" # Proxy (frontends appellent ici)
+      - "8001:8001" # Admin API
+    volumes:
+      - ./gateway/kong/kong.yml:/etc/kong/kong.yml
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # ── 🌱 Parcel Service (Abdessamad — Spring Boot :8081) ──
+  parcel-service:
+    build: ./services/parcel-service
+    container_name: irriclim-parcel-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/parcels_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      DB_HOST: postgres
+      DB_USER: irriclim
+      DB_PWD: irriclim_pwd
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ── 🌐 Parcel Frontend (Oussama — React :3000) ──
+  frontend:
+    build: ./frontend
+    container_name: irriclim-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      parcel-service:
+        condition: service_healthy
+      kong:
+        condition: service_started
+
+  # ── 🌾 Culture Service (Amal — Spring Boot :8082) ──
+  culture-service:
+    build: ./services/culture-service
+    container_name: irriclim-culture-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cultures_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      DB_HOST: postgres
+      DB_USER: irriclim
+      DB_PWD: irriclim_pwd
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ── 🤖 AI Service (Oussama — Python FastAPI :8084) ──
+  ai-service:
+    build: ./services/AI_service
+    container_name: irriclim-ai-service
+    ports:
+      - "8084:8084"
+
+  # ── ☁️ Weather Service (Oussama — Spring Boot :8085) ──
+  weather-service:
+    build: ./services/weather-service
+    container_name: irriclim-weather-service
+    ports:
+      - "8085:8085"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # 🚧 SERVICES INACTIFS (À décommenter plus tard)
+  # ══════════════════════════════════════════════════════════════════════════
+  
+  # ── 🔐 Auth Service (Youssef — Symfony :8083) ──
+  #auth-service:
+  #  build: ./services/auth-service
+  #  container_name: irriclim-auth-service
+  #  ports:
+  #    - "8083:8083"
+  #  environment:
+  #    DATABASE_URL: postgresql://irriclim:irriclim_pwd@postgres:5432/auth_db?serverVersion=16&charset=utf8
+  #  depends_on:
+  #    postgres:
+  #      condition: service_healthy
+  #    redis:
+  #      condition: service_healthy
+
+  # ── 📋 Planning Service (Oussama — Spring Boot :8086) ──
+  #planning-service:
+  #  build: ./services/planning-service
+  #  container_name: irriclim-planning-service
+  #  ports:
+  #    - "8086:8086"
+  #  environment:
+  #    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/planning_db
+  #    SPRING_DATASOURCE_USERNAME: irriclim
+  #    SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+  #    SPRING_REDIS_HOST: redis
+  #    SPRING_REDIS_PORT: 6379
+  #  depends_on:
+  #    postgres:
+  #      condition: service_healthy
+  #    redis:
+  #      condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
