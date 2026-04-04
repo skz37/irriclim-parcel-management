@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: planning-service
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/planning_db}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:azerty123}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: true
+
+# Service URLs for Feign Clients
+ai:
+  service:
+    url: ${AI_SERVICE_URL:http://ai-service:8084/api/ai/predict-from-features}
+
+kong:
+  gateway:
+    url: ${KONG_GATEWAY_URL:http://localhost:8000}
+
+server:
+  port: 8086

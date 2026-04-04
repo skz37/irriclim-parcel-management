@@ -1,0 +1,21 @@
+package com.pfa.planningservice.controller;
+
+import com.pfa.planningservice.dto.IrrigationPlanResponseDTO;
+import com.pfa.planningservice.service.PlanningService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/irrigation")
+@RequiredArgsConstructor
+public class PlanningController {
+
+    private final PlanningService planningService;
+
+    @PostMapping("/plan/{parcelleId}")
+    public ResponseEntity<IrrigationPlanResponseDTO> genererPlanning(@PathVariable Long parcelleId) {
+        IrrigationPlanResponseDTO response = planningService.genererPlanning(parcelleId);
+        return ResponseEntity.ok(response);
+    }
+}

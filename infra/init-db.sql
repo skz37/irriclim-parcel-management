@@ -127,7 +127,7 @@ SELECT 'Base parcels_db initialisée avec ' || COUNT(*) || ' parcelles.' AS mess
 FROM parcelles;
 
 -- ═══════════════════════════════════════════════
-24-02-2026: -- Initialisation de cultures_db (Service Culture — Amal)
+-- Initialisation de cultures_db (Service Culture — Amal)
 -- ═══════════════════════════════════════════════
 \c cultures_db;
 
