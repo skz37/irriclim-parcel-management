@@ -109,6 +109,28 @@ public class PlanningService {
                 .build();
     }
 
+    @Transactional(readOnly = true)
+    public List<IrrigationPlanHistoryDTO> consulterHistorique(Long parcelleId) {
+        List<PlanIrrigation> plans = parcelleId == null
+                ? planIrrigationRepository.findAllByOrderByCreeLeDesc()
+                : planIrrigationRepository.findByParcelleIdOrderByCreeLeDesc(parcelleId);
+
+        return plans.stream().map(plan ->
+                IrrigationPlanHistoryDTO.builder()
+                        .planId(plan.getId())
+                        .parcelleId(plan.getParcelleId())
+                        .creeLe(plan.getCreeLe())
+                        .totalEauLitres(plan.getTotalEauLitres())
+                        .programme(plan.getProgrammes().stream()
+                                .map(p -> IrrigationPlanHistoryDTO.ProgrammeDTO.builder()
+                                        .date(p.getDateIrrigation())
+                                        .eauLitres(p.getEauLitres())
+                                        .build())
+                                .collect(Collectors.toList()))
+                        .build()
+        ).collect(Collectors.toList());
+    }
+
 
     private Double getDouble(Object o) {
         if (o instanceof Number) return ((Number) o).doubleValue();

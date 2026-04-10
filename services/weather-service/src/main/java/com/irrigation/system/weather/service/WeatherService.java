@@ -29,7 +29,10 @@ public class WeatherService {
             // Fetch forecast data
             Mono<OpenMeteoClient.OpenMeteoResponse> forecastMono = openMeteoClient.getForecast(lat, lon, forecastDays)
                     .doOnError(e -> log.error("Error fetching forecast: {}", e.getMessage()))
-                    .onErrorMap(e -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "Erreur API Forecast OpenMeteo", e));
+                    .onErrorMap(e -> new org.springframework.web.server.ResponseStatusException(
+                            org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                            "Erreur API Forecast OpenMeteo: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()),
+                            e));
 
             // Fetch archive data
             LocalDate today = LocalDate.now();
@@ -45,7 +48,10 @@ public class WeatherService {
                 archiveMono = openMeteoClient.getArchive(
                         lat, lon, startDate.format(DATE_FORMATTER), endDate.format(DATE_FORMATTER))
                         .doOnError(e -> log.error("Error fetching archive: {}", e.getMessage()))
-                        .onErrorMap(e -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "Erreur API Archive OpenMeteo", e));
+                        .onErrorMap(e -> new org.springframework.web.server.ResponseStatusException(
+                                org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                                "Erreur API Archive OpenMeteo: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()),
+                                e));
             }
 
             // Combine results

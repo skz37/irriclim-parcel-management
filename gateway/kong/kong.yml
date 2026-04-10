@@ -58,7 +58,7 @@ services:
     routes:
       - name: planning-route
         paths:
-          - /api/planning
+          - /api/irrigation
         strip_path: false
 
 # ── Plugins globaux ──

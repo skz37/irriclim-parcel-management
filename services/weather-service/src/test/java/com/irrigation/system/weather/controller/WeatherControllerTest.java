@@ -38,7 +38,7 @@ class WeatherControllerTest {
         when(weatherService.getWeatherData(anyDouble(), anyDouble(), anyInt(), anyInt()))
                 .thenReturn(response);
 
-        mockMvc.perform(get("/weather/timeseries")
+        mockMvc.perform(get("/api/weather/timeseries")
                         .param("lat", "34.68")
                         .param("lon", "-1.91"))
                 .andExpect(status().isOk())
@@ -48,14 +48,14 @@ class WeatherControllerTest {
 
     @Test
     void testGetTimeseries_MissingParams() throws Exception {
-        mockMvc.perform(get("/weather/timeseries")
+        mockMvc.perform(get("/api/weather/timeseries")
                         .param("lat", "34.68"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void testGetTimeseries_InvalidParams() throws Exception {
-        mockMvc.perform(get("/weather/timeseries")
+        mockMvc.perform(get("/api/weather/timeseries")
                         .param("lat", "invalid")
                         .param("lon", "-1.91"))
                 .andExpect(status().isBadRequest());

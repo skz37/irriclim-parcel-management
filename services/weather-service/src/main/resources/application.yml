@@ -15,7 +15,7 @@ weather:
   api:
     forecast-url: https://api.open-meteo.com/v1/forecast
     archive-url: https://archive-api.open-meteo.com/v1/archive
-    timeout-ms: 15000
+    timeout-ms: 30000
   cache:
     forecast-ttl-hours: 6
     history-ttl-hours: 24
