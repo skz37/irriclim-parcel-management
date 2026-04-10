@@ -4,6 +4,9 @@ import Sidebar from './components/Sidebar';
 import ParcelPage from './services/parcel-ui/ParcelPage';
 import CulturePage from './services/culture-ui/CulturePage';
 import AccueilPage from './services/accueil-ui/AccueilPage';
+import MeteoPage from './services/meteo-ui/MeteoPage';
+import PlanningPage from './services/planning-ui/PlanningPage';
+import PlanningHistoryPage from './services/planning-ui/PlanningHistoryPage';
 
 // Placeholder pour les autres services non encore migrés
 const Placeholder = ({ title }) => (
@@ -27,8 +30,9 @@ const App = () => {
           <Route path="/accueil" element={<AccueilPage />} />
           <Route path="/parcelles" element={<ParcelPage />} />
           <Route path="/cultures" element={<CulturePage />} />
-          <Route path="/meteo" element={<Placeholder title="Météo & Climat (AI Dashboard)" />} />
-          <Route path="/planification" element={<Placeholder title="Planification Eau" />} />
+          <Route path="/meteo" element={<MeteoPage />} />
+          <Route path="/planification" element={<PlanningPage />} />
+          <Route path="/planification/historique" element={<PlanningHistoryPage />} />
           <Route path="/compte" element={<Placeholder title="Mon Compte (Auth)" />} />
         </Routes>
       </div>

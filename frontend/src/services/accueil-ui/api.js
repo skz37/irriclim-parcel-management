@@ -45,7 +45,7 @@ export const accueilService = {
   // Récupérer la météo (simplifié pour le dashboard)
   async getQuickWeather(lat = 33.5731, lon = -7.5898) { // Défaut Casablanca
     try {
-      const response = await fetch(`${GATEWAY_URL}/weather/timeseries?lat=${lat}&lon=${lon}&historyDays=0&forecastDays=1`);
+      const response = await fetch(`${GATEWAY_URL}/weather/timeseries?lat=${lat}&lon=${lon}&historyDays=1&forecastDays=1`);
       if (!response.ok) throw new Error('Météo non disponible');
       const data = await response.json();
       

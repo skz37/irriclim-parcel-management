@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-    Grid, MapPin, Sun, Activity, Layers, AlertCircle, Droplet, Menu, X
+    Grid, MapPin, Sun, Activity, Layers, AlertCircle, Droplet, Menu, X, History
 } from 'lucide-react';
 
 const Sidebar = () => {
@@ -81,6 +81,10 @@ const Sidebar = () => {
 
                         <Link to="/planification" onClick={closeSidebarMobile} className={baseLinkClass + (isActive('/planification') ? activeLinkClass : inactiveLinkClass)}>
                             <Activity size={20} /> Planification Eau
+                        </Link>
+
+                        <Link to="/planification/historique" onClick={closeSidebarMobile} className={baseLinkClass + (isActive('/planification/historique') ? activeLinkClass : inactiveLinkClass)}>
+                            <History size={20} /> Historique Prédictions
                         </Link>
                     </div>
                 </div>

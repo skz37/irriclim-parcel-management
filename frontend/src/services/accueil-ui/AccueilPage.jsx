@@ -172,6 +172,13 @@ const AccueilPage = () => {
                   color="from-amber-400 to-orange-500"
                 />
                 <QuickAction 
+                  title="Planification Eau"
+                  description="Optimisation de l'arrosage"
+                  icon={Droplet}
+                  to="/planification"
+                  color="from-cyan-400 to-blue-500"
+                />
+                <QuickAction 
                   title="Mon Compte"
                   description="Gérer votre profil utilisateur"
                   icon={Plus}
