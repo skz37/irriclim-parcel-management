@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Sidebar from './components/Sidebar';
+import DashboardLayout from './components/DashboardLayout';
+import LandingPage from './pages/LandingPage';
 import ParcelPage from './services/parcel-ui/ParcelPage';
 import CulturePage from './services/culture-ui/CulturePage';
 import AccueilPage from './services/accueil-ui/AccueilPage';
@@ -20,22 +21,23 @@ const Placeholder = ({ title }) => (
 const App = () => {
   return (
     <Router>
-      <div className="min-h-screen bg-emerald-50 flex overflow-hidden w-full">
-        <Sidebar />
-        <Routes>
-          <Route path="/" element={<Navigate to="/accueil" replace />} />
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        
+        {/* Protected / Dashboard Routes */}
+        <Route element={<DashboardLayout />}>
           <Route path="/accueil" element={<AccueilPage />} />
           <Route path="/parcelles" element={<ParcelPage />} />
           <Route path="/cultures" element={<CulturePage />} />
           <Route path="/meteo" element={<Placeholder title="Météo & Climat (AI Dashboard)" />} />
           <Route path="/planification" element={<Placeholder title="Planification Eau" />} />
           <Route path="/compte" element={<Placeholder title="Mon Compte (Auth)" />} />
-        </Routes>
-      </div>
+        </Route>
+        
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </Router>
   );
 };
-
-
 
 export default App;
