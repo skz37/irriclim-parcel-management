@@ -48,7 +48,7 @@ public class ParcelleServiceImpl implements ParcelleService {
         log.info("Récupération de toutes les parcelles");
         return parcelleRepository.findAll()
                 .stream()
-                .map(parcelleMapper::versDto)
+                .map(p -> parcelleMapper.versDto(p))
                 .collect(Collectors.toList());
     }
 
@@ -132,7 +132,7 @@ public class ParcelleServiceImpl implements ParcelleService {
         log.info("Recherche de parcelles avec le terme : {}", terme);
         return parcelleRepository.rechercherParNomOuAdresse(terme)
                 .stream()
-                .map(parcelleMapper::versDto)
+                .map(p -> parcelleMapper.versDto(p))
                 .collect(Collectors.toList());
     }
 
@@ -141,7 +141,7 @@ public class ParcelleServiceImpl implements ParcelleService {
         log.info("Filtrage des parcelles par statut : {}", statut);
         return parcelleRepository.findByStatut(statut)
                 .stream()
-                .map(parcelleMapper::versDto)
+                .map(p -> parcelleMapper.versDto(p))
                 .collect(Collectors.toList());
     }
 }
