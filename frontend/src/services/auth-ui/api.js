@@ -3,7 +3,7 @@
 // Backend : http://localhost:8083/api (auth-service)
 // ═══════════════════════════════════════════════
 
-const API_BASE_URL = 'http://localhost:8083/api';
+const API_BASE_URL = 'http://localhost:8083/api/auth';
 
 // ── Helper générique pour les appels POST ────────
 const postJson = async (path, body) => {
