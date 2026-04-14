@@ -45,6 +45,33 @@ class Predict15dRequest(BaseModel):
     debug: bool = False
 
 
+class DailyFeature(BaseModel):
+    date: str
+    temperature_2m: float
+    relativehumidity_2m: float
+    vpd_kpa: float
+    precipitation: float
+    evapotranspiration: float
+    windspeed_10m: float
+    type_agrume: str
+    saison: str
+    stade_phenologique: str
+    kc_culture: float
+    surface_ha: float
+    densite_arbres_ha: float
+    profondeur_racines_cm: float
+    pluie_cumul_7j: float
+    deficit_hydrique: float
+    etp_x_kc: float
+    mois: int
+
+
+class PredictFromFeaturesRequest(BaseModel):
+    features: List[DailyFeature]
+    constraints: Constraints = Constraints()
+    debug: bool = False
+
+
 class PredDay(BaseModel):
     date: str
     eau_necessaire_litres: float

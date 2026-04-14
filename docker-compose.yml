@@ -178,22 +178,22 @@ services:
   #      condition: service_healthy
 
   # ── 📋 Planning Service (Oussama — Spring Boot :8086) ──
-  #planning-service:
-  #  build: ./services/planning-service
-  #  container_name: irriclim-planning-service
-  #  ports:
-  #    - "8086:8086"
-  #  environment:
-  #    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/planning_db
-  #    SPRING_DATASOURCE_USERNAME: irriclim
-  #    SPRING_DATASOURCE_PASSWORD: irriclim_pwd
-  #    SPRING_REDIS_HOST: redis
-  #    SPRING_REDIS_PORT: 6379
-  #  depends_on:
-  #    postgres:
-  #      condition: service_healthy
-  #    redis:
-  #      condition: service_healthy
+  planning-service:
+    build: ./services/planning-service
+    container_name: irriclim-planning-service
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/planning_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      AI_SERVICE_URL: http://ai-service:8084/api/ai/predict-from-features
+      KONG_GATEWAY_URL: http://kong:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kong:
+        condition: service_started
 
 volumes:
   pgdata:

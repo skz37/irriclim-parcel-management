@@ -3,12 +3,14 @@ package com.irrigation.system.weather.client;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
+import java.util.concurrent.TimeoutException;
 
 @Component
 public class OpenMeteoClient {
@@ -34,7 +36,9 @@ public class OpenMeteoClient {
                 .retrieve()
                 .bodyToMono(OpenMeteoResponse.class)
                 .timeout(Duration.ofMillis(timeoutMs))
-                .retry(1);
+                .retryWhen(Retry.backoff(2, Duration.ofMillis(500))
+                        .maxBackoff(Duration.ofSeconds(2))
+                        .filter(this::isRetriableNetworkError));
     }
 
     public Mono<OpenMeteoResponse> getArchive(double lat, double lon, String startDate, String endDate) {
@@ -43,7 +47,14 @@ public class OpenMeteoClient {
                 .retrieve()
                 .bodyToMono(OpenMeteoResponse.class)
                 .timeout(Duration.ofMillis(timeoutMs))
-                .retry(1);
+                .retryWhen(Retry.backoff(2, Duration.ofMillis(500))
+                        .maxBackoff(Duration.ofSeconds(2))
+                        .filter(this::isRetriableNetworkError));
+    }
+
+    private boolean isRetriableNetworkError(Throwable throwable) {
+        return throwable instanceof TimeoutException
+                || throwable instanceof WebClientRequestException;
     }
 
     @Data

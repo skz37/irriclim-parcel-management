@@ -48,10 +48,12 @@ export const accueilService = {
     const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 secondes de timeout
 
     try {
-      const response = await fetch(`${GATEWAY_URL}/weather/timeseries?lat=${lat}&lon=${lon}&historyDays=0&forecastDays=1`, {
-        signal: controller.signal
-      });
-      clearTimeout(timeoutId);
+       
+      const response = await fetch(
+  `${GATEWAY_URL}/weather/timeseries?lat=${lat}&lon=${lon}&historyDays=1&forecastDays=1`,
+  { signal: controller.signal }
+  );
+       clearTimeout(timeoutId); 
 
       if (!response.ok) throw new Error('Météo non disponible');
       const data = await response.json();
