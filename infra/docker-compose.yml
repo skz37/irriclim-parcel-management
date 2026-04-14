@@ -82,6 +82,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: irriclim_pwd
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
       DB_HOST: postgres
       DB_USER: irriclim
       DB_PWD: irriclim_pwd
@@ -129,6 +131,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: irriclim_pwd
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
       DB_HOST: postgres
       DB_USER: irriclim
       DB_PWD: irriclim_pwd
@@ -145,79 +149,84 @@ services:
 
 
   # ── 🔐 Auth Service (Youssef — Symfony :8083) ──
-  #auth-service:
-  #  build: ../services/auth-service
-  #  container_name: irriclim-auth-service
-  #  ports:
-  #    - "8083:8083"
-  #  environment:
-  #    DATABASE_URL: postgresql://irriclim:irriclim_pwd@postgres:5432/auth_db?serverVersion=16&charset=utf8
-  #  depends_on:
-  #    postgres:
-  #      condition: service_healthy
-  #    redis:
-  #      condition: service_healthy
+  # auth-service:
+  #   build: ../services/auth-service
+  #   container_name: irriclim-auth-service
+  #   ports:
+  #     - "8083:8083"
+  #   environment:
+  #     DATABASE_URL: postgresql://irriclim:irriclim_pwd@postgres:5432/auth_db?serverVersion=16&charset=utf8
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
 
-  # ── 🤖 AI Service (Oussama — Spring Boot :8084) ──
-  #ai-service:
-  #  build: ../services/ai-service
-  #  container_name: irriclim-ai-service
-  #  ports:
-  #    - "8084:8084"
-  #  environment:
-  #    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ai_db
-  #    SPRING_DATASOURCE_USERNAME: irriclim
-  #    SPRING_DATASOURCE_PASSWORD: irriclim_pwd
-  #    SPRING_REDIS_HOST: redis
-  #    SPRING_REDIS_PORT: 6379
-  #  depends_on:
-  #    postgres:
-  #      condition: service_healthy
-  #    redis:
-  #      condition: service_healthy
+  # ── 🤖 AI Service (Oussama — Python FastAPI :8084) ──
+  ai-service:
+    build: ../services/ai-service
+    container_name: irriclim-ai-service
+    ports:
+      - "8084:8084"
+    environment:
+      # SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ai_db
+      # SPRING_DATASOURCE_USERNAME: irriclim
+      # SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   # ── ☁️ Weather Service (Oussama — Spring Boot :8085) ──
-  #weather-service:
-  #  build: ../services/weather-service
-  #  container_name: irriclim-weather-service
-  #  ports:
-  #    - "8085:8085"
-  #  environment:
-  #    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/weather_db
-  #    SPRING_DATASOURCE_USERNAME: irriclim
-  #    SPRING_DATASOURCE_PASSWORD: irriclim_pwd
-  #    SPRING_REDIS_HOST: redis
-  #    SPRING_REDIS_PORT: 6379
-  #  depends_on:
-  #    postgres:
-  #      condition: service_healthy
-  #    redis:
-  #      condition: service_healthy
+  weather-service:
+    build: ../services/weather-service
+    container_name: irriclim-weather-service
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/weather_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   # ── 📋 Planning Service (Oussama — Spring Boot :8086) ──
-  #planning-service:
-  #  build: ../services/planning-service
-  #  container_name: irriclim-planning-service
-  #  ports:
-  #    - "8086:8086"
-  #  environment:
-  #    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/planning_db
-  #    SPRING_DATASOURCE_USERNAME: irriclim
-  #    SPRING_DATASOURCE_PASSWORD: irriclim_pwd
-  #    SPRING_REDIS_HOST: redis
-  #    SPRING_REDIS_PORT: 6379
-  #  depends_on:
-  #    postgres:
-  #      condition: service_healthy
-  #    redis:
-  #      condition: service_healthy
+  planning-service:
+    build: ../services/planning-service
+    container_name: irriclim-planning-service
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/planning_db
+      SPRING_DATASOURCE_USERNAME: irriclim
+      SPRING_DATASOURCE_PASSWORD: irriclim_pwd
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KONG_GATEWAY_URL: http://kong:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   # ── 🐍 AI Model (Oussama — Python FastAPI :5000) ──
-  #ai-model:
-  #  build: ../ai/ai-model
-  #  container_name: irriclim-ai-model
-  #  ports:
-  #    - "5000:5000"
+  # ai-model:
+  #   build: ../ai/ai-model
+  #   container_name: irriclim-ai-model
+  #   ports:
+  #     - "5000:5000"
 
 volumes:
   pgdata:
