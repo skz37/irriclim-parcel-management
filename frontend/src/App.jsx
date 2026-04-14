@@ -5,9 +5,7 @@ import LandingPage from './pages/LandingPage';
 import ParcelPage from './services/parcel-ui/ParcelPage';
 import CulturePage from './services/culture-ui/CulturePage';
 import AccueilPage from './services/accueil-ui/AccueilPage';
-import MeteoPage from './services/meteo-ui/MeteoPage';
-import PlanningPage from './services/planning-ui/PlanningPage';
-import PlanningHistoryPage from './services/planning-ui/PlanningHistoryPage';
+import AuthPage from './services/auth-ui/AuthPage';
 
 // Placeholder pour les autres services non encore migrés
 const Placeholder = ({ title }) => (
@@ -25,19 +23,26 @@ const App = () => {
   return (
     <Router>
       <Routes>
+        {/* Pages publiques */}
         <Route path="/" element={<LandingPage />} />
-        
-        {/* Protected / Dashboard Routes */}
+
+        {/* Routes Auth (pages plein écran, sans sidebar) */}
+        <Route path="/compte" element={<AuthPage />} />
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/register" element={<AuthPage />} />
+        <Route path="/verify-pin" element={<AuthPage />} />
+        <Route path="/forgot-password" element={<AuthPage />} />
+        <Route path="/reset-password" element={<AuthPage />} />
+
+        {/* Dashboard Routes (avec sidebar) */}
         <Route element={<DashboardLayout />}>
           <Route path="/accueil" element={<AccueilPage />} />
           <Route path="/parcelles" element={<ParcelPage />} />
           <Route path="/cultures" element={<CulturePage />} />
-          <Route path="/meteo" element={<MeteoPage />} />
-          <Route path="/planification" element={<PlanningPage />} />
-          <Route path="/planification/historique" element={<PlanningHistoryPage />} />
-          <Route path="/compte" element={<Placeholder title="Mon Compte (Auth)" />} />
+          <Route path="/meteo" element={<Placeholder title="Météo & Climat (AI Dashboard)" />} />
+          <Route path="/planification" element={<Placeholder title="Planification Eau" />} />
         </Route>
-        
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
