@@ -14,6 +14,7 @@ const ParcelPage = () => {
   const [cultures, setCultures] = useState({}); // { parcelId: [cultures] }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [availableCropTypes, setAvailableCropTypes] = useState(['ORANGER', 'MANDARINIER', 'CLEMENTINIER', 'CITRONNIER', 'LIMETTIER']);
 
 
   // Load parcels from API on component mount
@@ -42,6 +43,20 @@ const ParcelPage = () => {
   const loadAllCultures = async () => {
     try {
       const allCultures = await cultureService.recupererToutesCultures();
+      
+      // Extraire les types de cultures uniques et mettre à jour la liste
+      const uniqueTypes = allCultures
+        .map(c => c.typeAgrume)
+        .filter(t => t)
+        .map(t => t.toUpperCase());
+      
+      if (uniqueTypes.length > 0) {
+        setAvailableCropTypes(prev => {
+          const combined = [...new Set([...prev, ...uniqueTypes])];
+          return combined.sort();
+        });
+      }
+
       const culturesByParcel = allCultures.reduce((acc, culture) => {
         if (!acc[culture.parcelleId]) acc[culture.parcelleId] = [];
         acc[culture.parcelleId].push(culture);
@@ -772,15 +787,20 @@ const ParcelPage = () => {
 
                       {/* Cultures */}
                       <div className="md:col-span-2">
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Cultures (séparées par des virgules)</label>
-                        <input
-                          type="text"
+                        <label className="block text-sm font-bold text-gray-700 mb-2">Culture principale *</label>
+                        <select
                           name="crops"
                           value={formData.crops}
                           onChange={handleInputChange}
+                          required
                           className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
-                          placeholder="Tomates, Poivrons"
-                        />
+                        >
+                          <option value="">Sélectionnez une culture...</option>
+                          {availableCropTypes.map(type => (
+                            <option key={type} value={type}>{type}</option>
+                          ))}
+                        </select>
+                        <p className="text-xs text-gray-500 mt-2">Choisissez parmi les cultures saisies dans le service Cultures.</p>
                       </div>
 
                       {/* Notes */}
