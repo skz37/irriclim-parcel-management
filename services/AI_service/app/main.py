@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="AI Irrigation Service", version="1.0.0", lifespan=lifespan)
 
-@app.get("/health")
+@app.get("/api/ai/health")
 def health():
     return {
         "status": "ok",
@@ -41,7 +41,7 @@ def health():
     }
 
 
-@app.post("/ai/irrigation/predict-15d", response_model=Predict15dResponse)
+@app.post("/api/ai/predict-15d", response_model=Predict15dResponse)
 def predict_15d(req: Predict15dRequest):
     if BUNDLE is None:
         raise HTTPException(status_code=503, detail="Model not loaded. Check artifacts/")

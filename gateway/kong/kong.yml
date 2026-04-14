@@ -34,13 +34,13 @@ services:
           - /api/auth
         strip_path: false
 
-  # ── AI Service (Oussama) ──
+  # ── AI Service (Oussama — Python FastAPI :8084) ──
   - name: ai-service
     url: http://ai-service:8084
     routes:
       - name: ai-route
         paths:
-          - /api/predict
+          - /api/ai
         strip_path: false
 
   # ── Weather Service (Oussama) ──
