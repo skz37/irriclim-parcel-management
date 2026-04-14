@@ -57,21 +57,28 @@ const AccueilPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchStats = async () => {
       try {
-        const [dashboardStats, currentWeather] = await Promise.all([
-          accueilService.getGlobalStats(),
-          accueilService.getQuickWeather()
-        ]);
+        const dashboardStats = await accueilService.getGlobalStats();
         setStats(dashboardStats);
-        setWeather(currentWeather);
       } catch (err) {
-        console.error("Dashboard data fetch failed", err);
+        console.error("Dashboard stats fetch failed", err);
       } finally {
-        setLoading(false);
+        setLoading(false); // On débloque l'UI dès que les stats de base sont là
       }
     };
-    fetchData();
+
+    const fetchWeather = async () => {
+      try {
+        const currentWeather = await accueilService.getQuickWeather();
+        setWeather(currentWeather);
+      } catch (err) {
+        console.error("Weather data fetch failed", err);
+      }
+    };
+
+    fetchStats();
+    fetchWeather();
   }, []);
 
   if (loading) {

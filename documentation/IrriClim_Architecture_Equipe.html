@@ -287,8 +287,8 @@
 
         <div class="header-info" style="text-align: left;">
             <div><strong>Projet :</strong> IrriClim</div>
-            <div><strong>Date :</strong> 24 Février 2026</div>
-            <div><strong>Version :</strong> 1.0</div>
+            <div><strong>Date :</strong> 1 Avril 2026</div>
+            <div><strong>Version :</strong> 1.1</div>
             <div><strong>Équipe :</strong> 4 membres</div>
         </div>
 
@@ -301,7 +301,7 @@
             </tr>
             <tr>
                 <td><strong>👨‍💻 Abdessamad</strong></td>
-                <td>Parcel Service + Module Frontend</td>
+                <td>Parcel Service + Module Accueil & Parcelles</td>
                 <td>Spring Boot + React</td>
                 <td><code>8081</code> / <code>3000</code></td>
             </tr>
@@ -335,7 +335,7 @@
         <p style="font-weight:900; font-size:14px; margin-bottom:15px;">Vue d'ensemble des microservices</p>
 
         <div style="margin-bottom: 15px;">
-            <span class="flow-box" style="background:#3b82f6; padding: 12px 30px; font-size: 14px;">🖥️ Frontend React Unifié (Monolithe) :3000</span>
+            <span class="flow-box" style="background:#3b82f6; padding: 12px 30px; font-size: 14px;">🖥️ Frontend React Unifié (Accueil, Parcelles, Cultures, AI) :3000</span>
         </div>
         <div style="font-size:20px; color:#9ca3af;">↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; ↓ &nbsp; &nbsp; ↓</div>
         <div style="margin: 10px 0;">
@@ -627,6 +627,23 @@ export const recupererCulturesParParcelle = (parcelleId) =>
         </ul>
     </div>
 
+    <!-- RELATION ACCUEIL ↔ TOUT -->
+    <h3>🏠 Communication : Accueil ↔ Tous les Services</h3>
+    <div class="info-box" style="background:#f0f9ff; border-color:#0ea5e9;">
+        <strong>Dashboard Central :</strong> Le module <strong>Accueil</strong> est le point d'entrée. Il agrège les données via des appels asynchrones parallèles (Promises) vers Kong.
+    </div>
+
+    <pre>
+// frontend/src/services/accueil-ui/api.js
+// Récupère les stats globales de plusieurs microservices
+export const getGlobalStats = () => {
+    return Promise.all([
+        fetch(`${API}/api/parcels`),
+        fetch(`${API}/api/cultures`)
+    ]).then(([p, c]) => { /* Calcul des agrégats */ });
+};
+    </pre>
+
     <!-- ========== PAGE 3 : STRUCTURE GITHUB ========== -->
     <div class="page-break"></div>
 
@@ -647,6 +664,12 @@ irriclim/
 │       └── kong.yml
 │
 ├── frontend/                  ← 🌐 Frontend React Unifié :3000 (partagé par tous)
+│   ├── src/services/
+│   │   ├── accueil-ui/        ← 🏠 Dashboard centralisé (Stats + Météo)
+│   │   ├── parcel-ui/         ← 🌱 Gestion des parcelles
+│   │   ├── culture-ui/        ← 🌾 Gestion des cultures
+│   │   └── ai-dashboard/      ← 🤖 Analyses AI
+│   └── ...
 │
 │   ═══════════ ABDESSAMAD ═══════════
 │
@@ -683,6 +706,7 @@ irriclim/
         <h3>Responsabilités</h3>
         <ul>
             <li><strong>Parcel Service (Spring Boot :8081)</strong> — CRUD complet des parcelles</li>
+            <li><strong>Module Accueil (Frontend unifié :3000)</strong> — Dashboard centralisé et agrégation de données</li>
             <li><strong>Module Parcel (Frontend unifié :3000)</strong> — Interface pour la gestion des parcelles</li>
             <li><strong>Kong</strong> — Configuration initiale du fichier kong.yml (partagé avec l'équipe)</li>
         </ul>

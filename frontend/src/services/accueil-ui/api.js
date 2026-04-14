@@ -44,8 +44,17 @@ export const accueilService = {
 
   // Récupérer la météo (simplifié pour le dashboard)
   async getQuickWeather(lat = 33.5731, lon = -7.5898) { // Défaut Casablanca
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 secondes de timeout
+
     try {
-      const response = await fetch(`${GATEWAY_URL}/weather/timeseries?lat=${lat}&lon=${lon}&historyDays=1&forecastDays=1`);
+       
+      const response = await fetch(
+  `${GATEWAY_URL}/weather/timeseries?lat=${lat}&lon=${lon}&historyDays=1&forecastDays=1`,
+  { signal: controller.signal }
+  );
+       clearTimeout(timeoutId); 
+
       if (!response.ok) throw new Error('Météo non disponible');
       const data = await response.json();
       
@@ -58,6 +67,11 @@ export const accueilService = {
         description: today.precipitation > 0 ? "Pluie prévue" : "Ciel dégagé"
       };
     } catch (error) {
+      if (error.name === 'AbortError') {
+        console.warn("L'appel météo a pris trop de temps (timeout).");
+      } else {
+        console.error("Erreur météo:", error);
+      }
       return { temp: 22, humidity: 45, rain: 0, description: "Données locales" };
     }
   }
