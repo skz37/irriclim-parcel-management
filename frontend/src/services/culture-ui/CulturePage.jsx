@@ -45,8 +45,11 @@ const CulturePage = () => {
         cultureService.recupererToutesCultures(),
         parcelService.recupererToutesParcelles()
       ]);
+      // Support du format objet { Parcelles: [...] }
+      const parcelsArray = Array.isArray(parcelsData) ? parcelsData : (parcelsData.Parcelles || parcelsData.parcelles || []);
+      
       setCultures(culturesData);
-      setParcels(parcelsData.map(convertBackendToFrontend));
+      setParcels(parcelsArray.map(convertBackendToFrontend));
       console.log('✅ Données chargées');
     } catch (err) {
       console.error('❌ Erreur lors du chargement:', err);
@@ -79,8 +82,9 @@ const CulturePage = () => {
       });
     } else {
       setEditingCulture(null);
+      const availableParcels = parcels.filter(p => !cultures.some(c => c.parcelleId === p.id));
       setFormData({
-        parcelleId: parcels.length > 0 ? parcels[0].id : '',
+        parcelleId: availableParcels.length > 0 ? availableParcels[0].id : '',
         typeAgrume: 'ORANGER',
         saison: 'PRINTEMPS',
         stadePhenologique: 'DORMANCE',
@@ -434,8 +438,10 @@ const CulturePage = () => {
                     className="w-full px-5 py-4 bg-gray-50 border-2 border-emerald-50 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all font-bold text-gray-800"
                   >
                     <option value="" disabled>Choisir une parcelle...</option>
-                    {parcels.map(p => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
+                    {parcels
+                      .filter(p => !cultures.some(c => c.parcelleId === p.id) || (editingCulture && editingCulture.parcelleId === p.id))
+                      .map(p => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
                   </select>
                 </div>

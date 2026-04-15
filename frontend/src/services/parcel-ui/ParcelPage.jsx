@@ -14,7 +14,6 @@ const ParcelPage = () => {
   const [cultures, setCultures] = useState({}); // { parcelId: [cultures] }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [availableCropTypes, setAvailableCropTypes] = useState(['ORANGER', 'MANDARINIER', 'CLEMENTINIER', 'CITRONNIER', 'LIMETTIER']);
 
 
   // Load parcels from API on component mount
@@ -27,7 +26,10 @@ const ParcelPage = () => {
       setLoading(true);
       setError(null);
       const data = await parcelService.recupererToutesParcelles();
-      const convertedParcels = data.map(convertBackendToFrontend);
+      
+      // Support tant pour le format tableau brut que pour l'objet { Parcelles: [...] }
+      const parcelsArray = Array.isArray(data) ? data : (data.Parcelles || data.parcelles || []);
+      const convertedParcels = parcelsArray.map(convertBackendToFrontend);
       setParcels(convertedParcels);
       
       // Load cultures for all parcels
@@ -43,19 +45,6 @@ const ParcelPage = () => {
   const loadAllCultures = async () => {
     try {
       const allCultures = await cultureService.recupererToutesCultures();
-      
-      // Extraire les types de cultures uniques et mettre à jour la liste
-      const uniqueTypes = allCultures
-        .map(c => c.typeAgrume)
-        .filter(t => t)
-        .map(t => t.toUpperCase());
-      
-      if (uniqueTypes.length > 0) {
-        setAvailableCropTypes(prev => {
-          const combined = [...new Set([...prev, ...uniqueTypes])];
-          return combined.sort();
-        });
-      }
 
       const culturesByParcel = allCultures.reduce((acc, culture) => {
         if (!acc[culture.parcelleId]) acc[culture.parcelleId] = [];
@@ -95,6 +84,7 @@ const ParcelPage = () => {
   const statusOptions = ['Tous', 'Active', 'En repos', 'En préparation', 'Maintenance'];
   const soilTypeOptions = ['Argileux', 'Limoneux', 'Sableux', 'Humifère', 'Calcaire'];
   const irrigationOptions = ['Goutte à goutte', 'Aspersion', 'Pivot central', 'Gravitaire', 'Micro-aspersion'];
+  const typeAgrumeOptions = ['ORANGER', 'CITRONNIER', 'MANDARINIER', 'CLEMENTINIER', 'PAMPLEMOUSSE'];
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -114,7 +104,7 @@ const ParcelPage = () => {
         address: parcel.address,
         soilType: parcel.soilType,
         irrigation: parcel.irrigation,
-        crops: parcel.crops.join(', '),
+        crops: (cultures[parcel.id] && cultures[parcel.id].length > 0) ? cultures[parcel.id][0].typeAgrume : '',
         status: parcel.status,
         notes: parcel.notes,
         color: parcel.color
@@ -156,13 +146,37 @@ const ParcelPage = () => {
         date_plantation: formData.date_plantation,
         lat: parseFloat(formData.lat),
         lon: parseFloat(formData.lon),
-        crops: formData.crops.split(',').map(c => c.trim()).filter(c => c)
+        crops: formData.crops ? formData.crops.split(',').map(c => c.trim()).filter(c => c) : []
       });
 
+      let submittedParcelId;
       if (editingParcel) {
         await parcelService.modifierParcelle(editingParcel.id, parcelData);
+        submittedParcelId = editingParcel.id;
       } else {
-        await parcelService.creerParcelle(parcelData);
+        const result = await parcelService.creerParcelle(parcelData);
+        submittedParcelId = result.id;
+      }
+
+      // Synchronisation avec le Service Culture (Max 1 culture)
+      if (formData.crops) {
+         const existingCultures = cultures[submittedParcelId] || [];
+         if (existingCultures.length > 0) {
+            // Modification de la culture existante
+            await cultureService.modifierCulture(existingCultures[0].id, {
+                ...existingCultures[0],
+                typeAgrume: formData.crops
+            });
+         } else {
+            // Création de la nouvelle culture
+            await cultureService.creerCulture({
+                parcelleId: submittedParcelId,
+                typeAgrume: formData.crops,
+                saison: 'PRINTEMPS',
+                stadePhenologique: 'DORMANCE',
+                kcCulture: 0.65
+            });
+         }
       }
 
       // Reload parcels from API
@@ -785,22 +799,21 @@ const ParcelPage = () => {
                         </select>
                       </div>
 
-                      {/* Cultures */}
+                      {/* Cultures (Synchronisé) */}
                       <div className="md:col-span-2">
-                        <label className="block text-sm font-bold text-gray-700 mb-2">Culture principale *</label>
+                        <label className="block text-sm font-bold text-gray-700 mb-2">Culture principale (Optionnel)</label>
                         <select
                           name="crops"
                           value={formData.crops}
                           onChange={handleInputChange}
-                          required
                           className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
                         >
                           <option value="">Sélectionnez une culture...</option>
-                          {availableCropTypes.map(type => (
+                          {typeAgrumeOptions.map(type => (
                             <option key={type} value={type}>{type}</option>
                           ))}
                         </select>
-                        <p className="text-xs text-gray-500 mt-2">Choisissez parmi les cultures saisies dans le service Cultures.</p>
+                        <p className="text-xs text-gray-500 mt-2">Vous pouvez assigner une culture ici ou configurer ses détails avancés dans le menu "Service Cultures".</p>
                       </div>
 
                       {/* Notes */}

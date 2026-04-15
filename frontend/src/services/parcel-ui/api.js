@@ -8,73 +8,49 @@
 // Utiliser le port 8000 quand Kong est démarré (docker-compose)
 const API_BASE_URL = 'http://localhost:8000/api/parcels';
 
+import { fetchWithAuth } from '../auth-ui/api';
+
 // Service API — toutes les opérations CRUD
 export const parcelService = {
 
-  // Récupérer toutes les parcelles
   async recupererToutesParcelles() {
-    const response = await fetch(API_BASE_URL);
-    if (!response.ok) throw new Error('Erreur lors du chargement des parcelles');
-    return response.json();
+    return fetchWithAuth(API_BASE_URL);
   },
 
-  // Récupérer une parcelle par son id
   async recupererParcelleParId(id) {
-    const response = await fetch(`${API_BASE_URL}/${id}`);
-    if (!response.ok) throw new Error('Parcelle non trouvée');
-    return response.json();
+    return fetchWithAuth(`${API_BASE_URL}/${id}`);
   },
 
-  // Créer une nouvelle parcelle
   async creerParcelle(donneesParcelle) {
-    const response = await fetch(API_BASE_URL, {
+    return fetchWithAuth(API_BASE_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(donneesParcelle),
     });
-    if (!response.ok) throw new Error('Erreur lors de la création de la parcelle');
-    return response.json();
   },
 
-  // Modifier une parcelle existante
   async modifierParcelle(id, donneesParcelle) {
-    const response = await fetch(`${API_BASE_URL}/${id}`, {
+    return fetchWithAuth(`${API_BASE_URL}/${id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(donneesParcelle),
     });
-    if (!response.ok) throw new Error('Erreur lors de la mise à jour de la parcelle');
-    return response.json();
   },
 
-  // Supprimer une parcelle
   async supprimerParcelle(id) {
-    const response = await fetch(`${API_BASE_URL}/${id}`, {
+    return fetchWithAuth(`${API_BASE_URL}/${id}`, {
       method: 'DELETE',
     });
-    if (!response.ok) throw new Error('Erreur lors de la suppression de la parcelle');
-    return response.json();
   },
 
-  // Récupérer les statistiques
   async recupererStatistiques() {
-    const response = await fetch(`${API_BASE_URL}/statistics`);
-    if (!response.ok) throw new Error('Erreur lors du chargement des statistiques');
-    return response.json();
+    return fetchWithAuth(`${API_BASE_URL}/statistics`);
   },
 
-  // Rechercher des parcelles
   async rechercherParcelles(terme) {
-    const response = await fetch(`${API_BASE_URL}/search?q=${encodeURIComponent(terme)}`);
-    if (!response.ok) throw new Error('Erreur lors de la recherche');
-    return response.json();
+    return fetchWithAuth(`${API_BASE_URL}/search?q=${encodeURIComponent(terme)}`);
   },
 
-  // Filtrer par statut
   async filtrerParStatut(statut) {
-    const response = await fetch(`${API_BASE_URL}/filter/status/${encodeURIComponent(statut)}`);
-    if (!response.ok) throw new Error('Erreur lors du filtrage');
-    return response.json();
+    return fetchWithAuth(`${API_BASE_URL}/filter/status/${encodeURIComponent(statut)}`);
   }
 };
 

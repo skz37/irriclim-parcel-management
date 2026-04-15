@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-    Grid, MapPin, Sun, Activity, Layers, AlertCircle, Droplet, Menu, X, History
+    Grid, MapPin, Sun, Activity, Layers, AlertCircle, Droplet, Menu, X, History, LogOut
 } from 'lucide-react';
+import { authService } from '../services/auth-ui/api';
 
 const Sidebar = () => {
     const location = useLocation();
@@ -90,12 +91,21 @@ const Sidebar = () => {
                 </div>
 
                 {/* Bas du Menu / Compte */}
-                <div className="p-4 border-t border-emerald-50 bg-white">
+                <div className="p-4 border-t border-emerald-50 bg-white space-y-2">
                     <Link to="/compte" onClick={closeSidebarMobile}>
                         <button className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gray-50 hover:bg-emerald-50 text-gray-700 hover:text-emerald-700 rounded-xl transition-all font-bold border-2 border-gray-100 hover:border-emerald-200">
                             <AlertCircle size={18} /> Mon Compte
                         </button>
                     </Link>
+                    <button 
+                        onClick={() => {
+                            authService.removeToken();
+                            window.location.href = '/login';
+                        }} 
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-50 hover:bg-red-500 text-red-600 hover:text-white rounded-xl transition-all font-bold border-2 border-red-100 hover:border-red-600"
+                    >
+                        <LogOut size={18} /> Déconnexion
+                    </button>
                 </div>
             </div>
         </>

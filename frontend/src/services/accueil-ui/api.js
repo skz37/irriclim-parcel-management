@@ -5,19 +5,21 @@
 
 const GATEWAY_URL = 'http://localhost:8000/api';
 
+import { fetchWithAuth } from '../auth-ui/api';
+
 export const accueilService = {
   
   // Récupérer les statistiques globales
   async getGlobalStats() {
     try {
       // On récupère les parcelles et les cultures en parallèle
-      const [parcelsRes, culturesRes] = await Promise.all([
-        fetch(`${GATEWAY_URL}/parcels`),
-        fetch(`${GATEWAY_URL}/cultures`)
+      const [parcelsRaw, cultures] = await Promise.all([
+        fetchWithAuth(`${GATEWAY_URL}/parcels`),
+        fetchWithAuth(`${GATEWAY_URL}/cultures`)
       ]);
-
-      const parcels = await parcelsRes.json();
-      const cultures = await culturesRes.json();
+      
+      // Support du format objet { Parcelles: [...] }
+      const parcels = Array.isArray(parcelsRaw) ? parcelsRaw : (parcelsRaw.Parcelles || parcelsRaw.parcelles || []);
 
       // Calcul des agrégats
       const totalParcels = parcels.length;
@@ -48,15 +50,11 @@ export const accueilService = {
     const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 secondes de timeout
 
     try {
-       
-      const response = await fetch(
-  `${GATEWAY_URL}/weather/timeseries?lat=${lat}&lon=${lon}&historyDays=1&forecastDays=1`,
-  { signal: controller.signal }
-  );
-       clearTimeout(timeoutId); 
-
-      if (!response.ok) throw new Error('Météo non disponible');
-      const data = await response.json();
+      const data = await fetchWithAuth(
+         `${GATEWAY_URL}/weather/timeseries?lat=${lat}&lon=${lon}&historyDays=1&forecastDays=1`,
+         { signal: controller.signal }
+      );
+       clearTimeout(timeoutId);
       
       // On prend le premier jour de prévision
       const today = data.forecast?.[0] || {};

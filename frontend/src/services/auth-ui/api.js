@@ -3,7 +3,7 @@
 // Backend : http://localhost:8083/api (auth-service)
 // ═══════════════════════════════════════════════
 
-const API_BASE_URL = 'http://localhost:8083/api/auth';
+const API_BASE_URL = 'http://localhost:8000/api/auth';
 
 // ── Helper générique pour les appels POST ────────
 const postJson = async (path, body) => {
@@ -22,6 +22,42 @@ const postJson = async (path, body) => {
     throw error;
   }
   return data;
+};
+
+// ── Helper générique pour injecter le token JWT dans n'importe quel appel API ──
+export const fetchWithAuth = async (url, options = {}) => {
+  const token = localStorage.getItem('token');
+  
+  // Si pas de token, on redirige ou on jette l'erreur
+  const headers = { 
+    'Content-Type': 'application/json',
+    ...options.headers 
+  };
+  
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(url, { ...options, headers });
+  
+  // Si 401, le token est probablement expiré
+  if (response.status === 401) {
+    localStorage.removeItem('token');
+    window.location.href = '/login';
+    throw new Error('Session expirée, veuillez vous reconnecter.');
+  }
+
+  if (response.status === 204) {
+    return null; // ou { success: true }
+  }
+
+  if (!response.ok) {
+     const errorText = await response.text();
+     console.error('❌ API Error:', errorText);
+     throw new Error(`Erreur ${response.status}: ${errorText || 'Erreur lors de la requête'}`);
+  }
+
+  return response.json();
 };
 
 // ── Helper pour les appels authentifiés ───────────

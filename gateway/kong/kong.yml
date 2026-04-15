@@ -27,7 +27,10 @@ services:
 
   # ── Auth Service (Youssef) ──
   - name: auth-service
-    url: http://auth-service:8083
+    url: http://auth-service-nginx:80
+    connect_timeout: 120000
+    read_timeout: 120000
+    write_timeout: 120000
     routes:
       - name: auth-route
         paths:

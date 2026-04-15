@@ -48,10 +48,10 @@ const LandingPage = () => {
             </div>
 
             <div className="hidden md:flex items-center gap-4">
-              <Link to="/compte" className="text-emerald-700 font-bold hover:text-emerald-800 transition-colors px-4 py-2">
+              <Link to="/login" className="text-emerald-700 font-bold hover:text-emerald-800 transition-colors px-4 py-2">
                 Log In
               </Link>
-              <Link to="/compte" className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-full font-bold transition-all shadow-lg hover:shadow-emerald-500/30 active:scale-95 flex items-center gap-2">
+              <Link to="/register" className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-full font-bold transition-all shadow-lg hover:shadow-emerald-500/30 active:scale-95 flex items-center gap-2">
                 Sign In <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -70,8 +70,8 @@ const LandingPage = () => {
             <a href="#fonctionnalites" onClick={() => setMobileMenuOpen(false)} className="text-slate-600 font-medium">Fonctionnalités</a>
             <a href="#partenaires" onClick={() => setMobileMenuOpen(false)} className="text-slate-600 font-medium">Partenaires</a>
             <div className="flex gap-4 mt-4 w-full px-6">
-              <Link to="/compte" className="flex-1 text-center border-2 border-emerald-100 text-emerald-700 py-3 rounded-xl font-bold">Log In</Link>
-              <Link to="/compte" className="flex-1 text-center bg-emerald-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-emerald-200">Sign In</Link>
+              <Link to="/login" className="flex-1 text-center border-2 border-emerald-100 text-emerald-700 py-3 rounded-xl font-bold">Log In</Link>
+              <Link to="/register" className="flex-1 text-center bg-emerald-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-emerald-200">Sign In</Link>
             </div>
           </div>
         )}
@@ -231,7 +231,7 @@ const LandingPage = () => {
           <h2 className="text-4xl md:text-5xl font-black text-white mb-8">Prêt à transformer votre agriculture ?</h2>
           <p className="text-xl text-emerald-100 mb-10 w-4/5 mx-auto">Rejoignez la plateforme IrriClim et prenez des décisions basées sur des données fiables et précises.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/compte" className="px-8 py-4 bg-white text-emerald-900 rounded-xl font-bold text-lg transition-all hover:bg-emerald-50 w-full sm:w-auto shadow-xl">
+            <Link to="/register" className="px-8 py-4 bg-white text-emerald-900 rounded-xl font-bold text-lg transition-all hover:bg-emerald-50 w-full sm:w-auto shadow-xl">
               Créer un compte
             </Link>
             <Link to="/accueil" className="px-8 py-4 bg-emerald-800 hover:bg-emerald-700 text-white border border-emerald-600 rounded-xl font-bold text-lg transition-all w-full sm:w-auto">
