@@ -129,16 +129,15 @@ export const authService = {
   },
 
   // GET /api/me — JWT requis
-  async getMe() {
+  async getProfile() {
     return authenticatedFetch('/me');
   },
 
-  // PUT /api/change-password — JWT requis
-  // UpdatePasswordRequest::fromArray → currentPassword, newPassword, confirmPassword
-  async changePassword(currentPassword, newPassword, confirmPassword) {
+  // POST /api/change-password — JWT requis
+  async changePassword(oldPassword, newPassword) {
     return authenticatedFetch('/change-password', {
-      method: 'PUT',
-      body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+      method: 'POST',
+      body: JSON.stringify({ oldPassword, newPassword }),
     });
   },
 

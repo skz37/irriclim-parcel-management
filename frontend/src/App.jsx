@@ -10,6 +10,7 @@ import PlanningPage from './services/planning-ui/PlanningPage';
 import PlanningHistoryPage from './services/planning-ui/PlanningHistoryPage';
 import AuthPage from './services/auth-ui/AuthPage';
 import ProtectedRoute from './components/ProtectedRoute';
+import ComptePage from './services/compte-ui/ComptePage';
 
 const App = () => {
   return (
@@ -19,7 +20,6 @@ const App = () => {
         <Route path="/" element={<LandingPage />} />
 
         {/* Routes Auth (pages plein écran, sans sidebar) */}
-        <Route path="/compte" element={<AuthPage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/register" element={<AuthPage />} />
         <Route path="/verify-pin" element={<AuthPage />} />
@@ -35,6 +35,7 @@ const App = () => {
             <Route path="/meteo" element={<MeteoPage />} />
             <Route path="/planification" element={<PlanningPage />} />
             <Route path="/planification/historique" element={<PlanningHistoryPage />} />
+            <Route path="/compte" element={<ComptePage />} />
           </Route>
         </Route>
 

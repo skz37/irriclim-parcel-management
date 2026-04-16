@@ -3,7 +3,7 @@ import {
   Plus, Edit2, Trash2, Search, Filter, MapPin, Ruler,
   Droplet, Sun, BarChart3,
   X, Save, AlertCircle, Map, Grid, Maximize2, Layers,
-  TrendingUp, Activity, CheckCircle2
+  TrendingUp, Activity, CheckCircle2, RefreshCcw
 } from 'lucide-react';
 import { parcelService, convertBackendToFrontend, convertFrontendToBackend } from './api';
 import { cultureService } from '../culture-ui/api';
@@ -14,6 +14,11 @@ const ParcelPage = () => {
   const [cultures, setCultures] = useState({}); // { parcelId: [cultures] }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // State pour la suppression
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [parcelToDelete, setParcelToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
 
   // Load parcels from API on component mount
@@ -188,15 +193,34 @@ const ParcelPage = () => {
     }
   };
 
-  const deleteParcel = async (id) => {
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer cette parcelle ?')) {
-      try {
-        await parcelService.supprimerParcelle(id);
-        await loadParcels();
-      } catch (err) {
-        console.error('Erreur lors de la suppression:', err);
-        alert(`Erreur: ${err.message}`);
-      }
+  const confirmDelete = (parcel) => {
+    setParcelToDelete(parcel);
+    setIsDeleteModalOpen(true);
+  };
+
+  const cancelDelete = () => {
+    setIsDeleteModalOpen(false);
+    setParcelToDelete(null);
+  };
+
+  const processDeletion = async () => {
+    if (!parcelToDelete) return;
+
+    try {
+      setIsDeleting(true);
+      console.log(`🗑️ Suppression de la parcelle ID: ${parcelToDelete.id}`);
+      await parcelService.supprimerParcelle(parcelToDelete.id);
+      
+      // Mise à jour de la liste locale pour un feedback instantané
+      setParcels(prev => prev.filter(p => p.id !== parcelToDelete.id));
+      
+      await loadParcels(); // Recharger depuis le serveur pour être sûr
+      cancelDelete();
+    } catch (err) {
+      console.error('❌ Erreur lors de la suppression:', err);
+      alert(`Erreur lors de la suppression: ${err.message}`);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -496,7 +520,7 @@ const ParcelPage = () => {
                         <span>Modifier</span>
                       </button>
                       <button
-                        onClick={() => deleteParcel(parcel.id)}
+                        onClick={() => confirmDelete(parcel)}
                         className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:shadow-lg hover:scale-105 active:scale-95 transition-all font-semibold"
                       >
                         <Trash2 size={16} />
@@ -851,10 +875,48 @@ const ParcelPage = () => {
               </div>
             </div>
           )}
+          {/* Modal de Confirmation de Suppression */}
+          {isDeleteModalOpen && (
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 z-[100] animate-fade-in text-gray-800">
+               <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 animate-scale-in border border-red-100">
+                  <div className="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <Trash2 size={40} />
+                  </div>
+                  
+                  <h3 className="text-2xl font-black text-center text-gray-800 mb-2">Confirmer la suppression</h3>
+                  <p className="text-gray-500 text-center mb-8">
+                    Voulez-vous vraiment supprimer la parcelle <span className="font-bold text-red-600">"{parcelToDelete?.name}"</span> ? <br/>
+                    <span className="text-sm italic">Cette action est irréversible.</span>
+                  </p>
+                  
+                  <div className="flex gap-3 mt-4">
+                    <button
+                      onClick={cancelDelete}
+                      disabled={isDeleting}
+                      className="flex-1 px-6 py-4 bg-gray-100 text-gray-700 rounded-2xl font-bold hover:bg-gray-200 transition-all disabled:opacity-50"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      onClick={processDeletion}
+                      disabled={isDeleting}
+                      className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl font-black shadow-lg shadow-red-200 hover:shadow-red-300 transition-all active:scale-95 disabled:opacity-50"
+                    >
+                      {isDeleting ? (
+                        <RefreshCcw className="animate-spin" size={20} />
+                      ) : (
+                        <Trash2 size={20} />
+                      )}
+                      Supprimer
+                    </button>
+                  </div>
+               </div>
+            </div>
+          )}
         </div>
 
         {/* Custom animations */}
-        <style jsx>{`
+        <style>{`
         @keyframes pulse-slow {
           0%, 100% { opacity: 0.3; transform: scale(1); }
           50% { opacity: 0.5; transform: scale(1.05); }

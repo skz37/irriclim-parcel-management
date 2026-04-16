@@ -19,6 +19,8 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 
+use App\Repository\UserRepository;
+
 #[Route('/api/auth', name: 'api_auth_')]
 class AuthController extends AbstractController
 {
@@ -27,6 +29,7 @@ class AuthController extends AbstractController
         private readonly PinVerificationServiceInterface $pinVerificationService,
         private readonly ValidatorInterface $validator,
         private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly UserRepository $userRepository,
     ) {
     }
 
@@ -146,6 +149,68 @@ class AuthController extends AbstractController
         } catch (\Exception $e) {
             return $this->json(['success' => false, 'message' => $e->getMessage()], 400);
         }
+    }
+
+    #[Route('/me', name: 'me', methods: ['GET'])]
+    public function me(): JsonResponse
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        if (!$user) {
+            return $this->json(['message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        return $this->json([
+            'success' => true,
+            'user' => [
+                'id' => $user->getId(),
+                'email' => $user->getEmail(),
+                'firstName' => $user->getFirstName(),
+                'lastName' => $user->getLastName(),
+                'roles' => $user->getRoles(),
+                'status' => $user->getStatus(),
+                'createdAt' => $user->getCreatedAt()?->format(\DateTimeInterface::ATOM),
+            ]
+        ]);
+    }
+
+    #[Route('/change-password', name: 'change_password', methods: ['POST'])]
+    public function changePassword(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        if (!$user) {
+            return $this->json(['message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        $data = json_decode($request->getContent(), true) ?? [];
+        $passRequest = \App\DTO\ChangePasswordRequest::fromArray($data);
+
+        $errors = $this->validator->validate($passRequest);
+        if ($errors->count() > 0) {
+            return $this->buildValidationErrorResponse($errors);
+        }
+
+        // Verify old password
+        if (!$this->passwordHasher->isPasswordValid($user, $passRequest->getOldPassword())) {
+            return $this->json([
+                'success' => false,
+                'message' => 'L\'ancien mot de passe est incorrect.'
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        // Hash and set new password
+        $hashedPassword = $this->passwordHasher->hashPassword($user, $passRequest->getNewPassword());
+        $user->setPassword($hashedPassword);
+        $user->setUpdatedAt(new \DateTime());
+
+        $this->userRepository->save($user, true);
+
+        return $this->json([
+            'success' => true,
+            'message' => 'Mot de passe mis à jour avec succès.'
+        ]);
     }
 
     #[Route('/login', name: 'login', methods: ['POST'])]
