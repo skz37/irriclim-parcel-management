@@ -3,8 +3,6 @@
 # Démarre l'écosystème complet : PostgreSQL, Redis, Kong, et tous les Microservices
 # ═══════════════════════════════════════════════
 
-version: '3.8'
-
 services:
   # ── 🐘 PostgreSQL (Base de données globale) ──
   postgres:
@@ -24,6 +22,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    restart: always
 
   # ── 👁️ pgAdmin (Interface Graphique SQL) ──
   pgadmin:
@@ -37,6 +36,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    restart: always
 
   # ── 🔴 Redis (Cache & Limites de débit) ──
   redis:
@@ -51,6 +51,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    restart: always
 
   # ── 🦍 Kong API Gateway (Point d'entrée unique) ──
   kong:
@@ -69,6 +70,7 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    restart: always
 
   # ── 🔐 Auth Service (Symfony/PHP) ──
   auth-service-php:
@@ -84,6 +86,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    restart: always
 
   # ── 🕸️ Auth Nginx (Exposition de l'Auth) ──
   auth-service-nginx:
@@ -96,6 +99,7 @@ services:
       - ./services/auth-service/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - auth-service-php
+    restart: always
 
   # ── 🌱 Parcel Service (Spring Boot/Java) ──
   parcel-service:
@@ -124,6 +128,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    restart: always
 
   # ── 🌾 Culture Service (Spring Boot/Java) ──
   culture-service:
@@ -152,6 +157,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    restart: always
 
   # ── 🤖 AI Service (Python/FastAPI) ──
   ai-service:
@@ -167,6 +173,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    restart: always
 
   # ── ☁️ Weather Service (Spring Boot/Java) ──
   weather-service:
@@ -187,6 +194,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    restart: always
 
   # ── 📋 Planning Service (Spring Boot/Java) ──
   planning-service:
@@ -208,6 +216,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    restart: always
 
   # ── 🌐 Frontend (React/Vite) ──
   frontend:
@@ -225,6 +234,7 @@ services:
         condition: service_healthy
       kong:
         condition: service_started
+    restart: always
 
   # ── 📧 Mailpit (Test Email SMTP) ──
   mailpit:
@@ -233,6 +243,7 @@ services:
     ports:
       - "8025:8025"
       - "1025:1025"
+    restart: always
 
 volumes:
   pgdata:
