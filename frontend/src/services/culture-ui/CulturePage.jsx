@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Plus, Edit2, Trash2, Search, Filter, Save, 
   AlertCircle, TrendingUp, MapPin, Leaf, Sun, 
-  Droplet, Activity, X
+  Droplet, Activity, X, RefreshCcw
 } from 'lucide-react';
 import { cultureService } from './api';
 import { parcelService, convertBackendToFrontend } from '../parcel-ui/api';
@@ -18,6 +18,11 @@ const CulturePage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('Tous');
   const [showFilters, setShowFilters] = useState(false);
+
+  // State pour la suppression
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [cultureToDelete, setCultureToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const typeAgrumeOptions = ['ORANGER', 'CITRONNIER', 'MANDARINIER', 'CLEMENTINIER', 'PAMPLEMOUSSE'];
   const saisonOptions = ['PRINTEMPS', 'ETE', 'AUTOMNE', 'HIVER'];
@@ -135,14 +140,34 @@ const CulturePage = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette culture ?')) return;
+  const confirmDelete = (culture) => {
+    setCultureToDelete(culture);
+    setIsDeleteModalOpen(true);
+  };
+
+  const cancelDelete = () => {
+    setIsDeleteModalOpen(false);
+    setCultureToDelete(null);
+  };
+
+  const processDeletion = async () => {
+    if (!cultureToDelete) return;
+
     try {
-      await cultureService.supprimerCulture(id);
-      await loadData();
+      setIsDeleting(true);
+      console.log(`🗑️ Suppression de la culture ID: ${cultureToDelete.id}`);
+      await cultureService.supprimerCulture(cultureToDelete.id);
+      
+      // Feedback immédiat en local
+      setCultures(prev => prev.filter(c => c.id !== cultureToDelete.id));
+      
+      await loadData(); // Rechargement complet
+      cancelDelete();
     } catch (err) {
       console.error('❌ Erreur suppression:', err);
       alert('Erreur lors de la suppression: ' + err.message);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -385,7 +410,7 @@ const CulturePage = () => {
                     <span className="text-sm">Modifier</span>
                   </button>
                   <button
-                    onClick={() => handleDelete(culture.id)}
+                    onClick={() => confirmDelete(culture)}
                     className="p-4 text-red-400 hover:text-white hover:bg-red-500 rounded-2xl transition-all border-2 border-transparent hover:border-red-600"
                   >
                     <Trash2 size={22} />
@@ -531,6 +556,45 @@ const CulturePage = () => {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* Modal de Confirmation de Suppression */}
+        {isDeleteModalOpen && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 z-[101] animate-in fade-in duration-300">
+            <div className="bg-white rounded-[2.5rem] shadow-2xl max-w-md w-full p-8 animate-in zoom-in duration-300 border border-red-50">
+              <div className="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Trash2 size={40} />
+              </div>
+              
+              <h3 className="text-2xl font-black text-center text-gray-800 mb-2">Supprimer la culture</h3>
+              <p className="text-gray-500 text-center mb-8">
+                Voulez-vous vraiment supprimer la culture pour <span className="font-bold text-red-600">"{getParcelName(cultureToDelete?.parcelleId)}"</span> ? 
+                <br /><span className="text-sm italic">Cette action supprimera toutes les données agronomiques associées.</span>
+              </p>
+              
+              <div className="flex gap-4">
+                <button
+                  onClick={cancelDelete}
+                  disabled={isDeleting}
+                  className="flex-1 py-4 bg-gray-100 text-gray-700 rounded-2xl font-bold hover:bg-gray-200 transition-all disabled:opacity-50"
+                >
+                  Annuler
+                </button>
+                <button
+                  onClick={processDeletion}
+                  disabled={isDeleting}
+                  className="flex-[1.5] flex items-center justify-center gap-2 py-4 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl font-black shadow-lg shadow-red-200 hover:shadow-red-300 transition-all active:scale-95 disabled:opacity-50"
+                >
+                  {isDeleting ? (
+                    <RefreshCcw className="animate-spin" size={20} />
+                  ) : (
+                    <Trash2 size={20} />
+                  )}
+                  Supprimer
+                </button>
+              </div>
             </div>
           </div>
         )}
