@@ -2,9 +2,11 @@ package com.irriclim.parcelservice.controller;
 
 import com.irriclim.parcelservice.dto.ParcelleDto;
 import com.irriclim.parcelservice.service.ParcelleService;
+import com.irriclim.parcelservice.util.JwtUtils;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -43,63 +45,84 @@ public class ParcelleController {
         this.parcelleService = parcelleService;
     }
 
-    /** GET /api/parcels — Récupérer toutes les parcelles. */
     @GetMapping
-    public ResponseEntity<List<ParcelleDto>> recupererToutesParcelles() {
-        log.debug("GET /api/parcels");
-        return ResponseEntity.ok(parcelleService.recupererToutesParcelles());
+    public ResponseEntity<List<ParcelleDto>> recupererToutesParcelles(@RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+        String userId = JwtUtils.extraireEmail(token);
+        log.debug("GET /api/parcels for user: {}", userId);
+        return ResponseEntity.ok(parcelleService.recupererToutesParcelles(userId));
     }
 
-    /** GET /api/parcels/{id} — Récupérer une parcelle par id. */
-    @GetMapping("/{id}")
-    public ResponseEntity<ParcelleDto> recupererParcelleParId(@PathVariable Long id) {
-        log.debug("GET /api/parcels/{}", id);
-        return ResponseEntity.ok(parcelleService.recupererParcelleParId(id));
+    /** GET /api/parcels/statistics — Statistiques globales. */
+    @GetMapping("/statistics")
+    public ResponseEntity<Map<String, Object>> recupererStatistiques(@RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+        String userId = JwtUtils.extraireEmail(token);
+        log.debug("GET /api/parcels/statistics for user: {}", userId);
+        return ResponseEntity.ok(parcelleService.recupererStatistiques(userId));
+    }
+
+    /** GET /api/parcels/recent — Récupérer les 3 dernières parcelles. */
+    @GetMapping("/recent")
+    public ResponseEntity<List<ParcelleDto>> recupererParcellesRecentes(@RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+        String userId = JwtUtils.extraireEmail(token);
+        log.debug("GET /api/parcels/recent for user: {}", userId);
+        return ResponseEntity.ok(parcelleService.recupererParcellesRecentes(userId));
     }
 
     /** POST /api/parcels — Créer une nouvelle parcelle. */
     @PostMapping
-    public ResponseEntity<ParcelleDto> creerParcelle(@Valid @RequestBody ParcelleDto dto) {
-        log.debug("POST /api/parcels — {}", dto.getNom());
-        return ResponseEntity.status(HttpStatus.CREATED).body(parcelleService.creerParcelle(dto));
+    public ResponseEntity<ParcelleDto> creerParcelle(@Valid @RequestBody ParcelleDto dto, 
+                                                   @RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+        String userId = JwtUtils.extraireEmail(token);
+        log.debug("POST /api/parcels for user: {} — {}", userId, dto.getNom());
+        return ResponseEntity.status(HttpStatus.CREATED).body(parcelleService.creerParcelle(dto, userId));
+    }
+
+    /** GET /api/parcels/search?q=terme — Recherche par nom ou adresse. */
+    @GetMapping("/search")
+    public ResponseEntity<List<ParcelleDto>> rechercherParcelles(@RequestParam("q") String terme, 
+                                                               @RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+        String userId = JwtUtils.extraireEmail(token);
+        log.debug("GET /api/parcels/search?q={} for user: {}", terme, userId);
+        return ResponseEntity.ok(parcelleService.rechercherParcelles(terme, userId));
+    }
+
+    /** GET /api/parcels/filter/status/{statut} — Filtrer par statut. */
+    @GetMapping("/filter/status/{statut}")
+    public ResponseEntity<List<ParcelleDto>> filtrerParStatut(@PathVariable String statut, 
+                                                            @RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+        String userId = JwtUtils.extraireEmail(token);
+        log.debug("GET /api/parcels/filter/status/{} for user: {}", statut, userId);
+        return ResponseEntity.ok(parcelleService.filtrerParStatut(statut, userId));
+    }
+
+    /** GET /api/parcels/{id} — Récupérer une parcelle par id. */
+    @GetMapping("/{id}")
+    public ResponseEntity<ParcelleDto> recupererParcelleParId(@PathVariable Long id, 
+                                                            @RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+        String userId = JwtUtils.extraireEmail(token);
+        log.debug("GET /api/parcels/{} for user: {}", id, userId);
+        return ResponseEntity.ok(parcelleService.recupererParcelleParId(id, userId));
     }
 
     /** PUT /api/parcels/{id} — Modifier une parcelle existante. */
     @PutMapping("/{id}")
     public ResponseEntity<ParcelleDto> modifierParcelle(
-            @PathVariable Long id, @Valid @RequestBody ParcelleDto dto) {
-        log.debug("PUT /api/parcels/{}", id);
-        return ResponseEntity.ok(parcelleService.modifierParcelle(id, dto));
+            @PathVariable Long id, @Valid @RequestBody ParcelleDto dto, 
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+        String userId = JwtUtils.extraireEmail(token);
+        log.debug("PUT /api/parcels/{} for user: {}", id, userId);
+        return ResponseEntity.ok(parcelleService.modifierParcelle(id, dto, userId));
     }
 
     /** DELETE /api/parcels/{id} — Supprimer une parcelle. */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, String>> supprimerParcelle(@PathVariable Long id) {
-        log.debug("DELETE /api/parcels/{}", id);
-        parcelleService.supprimerParcelle(id);
+    public ResponseEntity<Map<String, String>> supprimerParcelle(@PathVariable Long id, 
+                                                               @RequestHeader(HttpHeaders.AUTHORIZATION) String token) {
+        String userId = JwtUtils.extraireEmail(token);
+        log.debug("DELETE /api/parcels/{} for user: {}", id, userId);
+        parcelleService.supprimerParcelle(id, userId);
         return ResponseEntity.ok(Map.of(
                 "message", "Parcelle supprimée avec succès",
                 "id", id.toString()));
-    }
-
-    /** GET /api/parcels/statistics — Statistiques globales. */
-    @GetMapping("/statistics")
-    public ResponseEntity<Map<String, Object>> recupererStatistiques() {
-        log.debug("GET /api/parcels/statistics");
-        return ResponseEntity.ok(parcelleService.recupererStatistiques());
-    }
-
-    /** GET /api/parcels/search?q=terme — Recherche par nom ou adresse. */
-    @GetMapping("/search")
-    public ResponseEntity<List<ParcelleDto>> rechercherParcelles(@RequestParam("q") String terme) {
-        log.debug("GET /api/parcels/search?q={}", terme);
-        return ResponseEntity.ok(parcelleService.rechercherParcelles(terme));
-    }
-
-    /** GET /api/parcels/filter/status/{statut} — Filtrer par statut. */
-    @GetMapping("/filter/status/{statut}")
-    public ResponseEntity<List<ParcelleDto>> filtrerParStatut(@PathVariable String statut) {
-        log.debug("GET /api/parcels/filter/status/{}", statut);
-        return ResponseEntity.ok(parcelleService.filtrerParStatut(statut));
     }
 }

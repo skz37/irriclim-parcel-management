@@ -51,6 +51,9 @@ public class Culture {
     @Column(name = "kc_culture", nullable = false)
     private Double kcCulture;
 
+    @Column(name = "user_id", nullable = false)
+    private String userId;
+
     // Métadonnées
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

@@ -23,28 +23,37 @@ public interface ParcelleRepository extends JpaRepository<Parcelle, Long> {
     /**
      * Recherche les parcelles par nom ou adresse (insensible à la casse).
      */
-    @Query("SELECT p FROM Parcelle p WHERE " +
+    @Query("SELECT p FROM Parcelle p WHERE (p.userId = :userId) AND (" +
             "LOWER(p.nom) LIKE LOWER(CONCAT('%', :terme, '%')) OR " +
-            "LOWER(p.adresse) LIKE LOWER(CONCAT('%', :terme, '%'))")
-    List<Parcelle> rechercherParNomOuAdresse(@Param("terme") String terme);
+            "LOWER(p.adresse) LIKE LOWER(CONCAT('%', :terme, '%')))")
+    List<Parcelle> rechercherParNomOuAdresse(@Param("terme") String terme, @Param("userId") String userId);
 
     /**
      * Filtre les parcelles par statut.
      */
-    List<Parcelle> findByStatut(String statut);
+    List<Parcelle> findByUserId(String userId);
 
-    /**
-     * Filtre les parcelles par type de sol.
-     */
-    List<Parcelle> findByTypeSol(String typeSol);
+    List<Parcelle> findByUserIdAndStatut(String userId, String statut);
 
-    /**
-     * Filtre les parcelles par type d'irrigation.
-     */
-    List<Parcelle> findByTypeIrrigation(String typeIrrigation);
+    List<Parcelle> findByUserIdAndTypeSol(String userId, String typeSol);
+
+    List<Parcelle> findByUserIdAndTypeIrrigation(String userId, String typeIrrigation);
 
     /**
      * Compte les parcelles par statut.
      */
-    long countByStatut(String statut);
+    long countByUserIdAndStatut(String userId, String statut);
+
+    long countByUserId(String userId);
+
+    /**
+     * Somme totale de la surface de toutes les parcelles.
+     */
+    @Query("SELECT SUM(p.surfaceHa) FROM Parcelle p WHERE p.userId = :userId")
+    Double sumSurfaceHa(@Param("userId") String userId);
+
+    /**
+     * Récupère les 3 dernières parcelles créées.
+     */
+    List<Parcelle> findTop3ByUserIdOrderByIdDesc(String userId);
 }

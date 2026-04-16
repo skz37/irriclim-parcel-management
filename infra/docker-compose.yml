@@ -148,19 +148,40 @@ services:
       retries: 10
 
 
-  # ── 🔐 Auth Service (Youssef — Symfony :8083) ──
-  # auth-service:
-  #   build: ../services/auth-service
-  #   container_name: irriclim-auth-service
-  #   ports:
-  #     - "8083:8083"
-  #   environment:
-  #     DATABASE_URL: postgresql://irriclim:irriclim_pwd@postgres:5432/auth_db?serverVersion=16&charset=utf8
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
+  # ── 🔐 Auth Service (Youssef — Symfony PHP :9000) ──
+  auth-service-php:
+    build: ../services/auth-service
+    container_name: irriclim-auth-php
+    volumes:
+      - ../services/auth-service:/var/www/html
+    environment:
+      - DATABASE_URL=postgresql://irriclim:irriclim_pwd@postgres:5432/auth_db?serverVersion=16&charset=utf8
+      - MAILER_DSN=smtp://mailpit:1025
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ── 🕸️ Auth Nginx (Serveur Web pour l'Auth :8083) ──
+  auth-service-nginx:
+    image: nginx:alpine
+    container_name: irriclim-auth-nginx
+    ports:
+      - "8083:80"
+    volumes:
+      - ../services/auth-service/public:/var/www/html/public:ro
+      - ../services/auth-service/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - auth-service-php
+
+  # ── 📧 Mailpit (Intercepteur d'emails :8025) ──
+  mailpit:
+    image: axllent/mailpit
+    container_name: irriclim-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
 
   # ── 🤖 AI Service (Oussama — Python FastAPI :8084) ──
   ai-service:

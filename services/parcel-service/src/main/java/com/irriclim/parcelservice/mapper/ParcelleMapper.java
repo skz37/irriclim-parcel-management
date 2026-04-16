@@ -39,6 +39,7 @@ public class ParcelleMapper {
         dto.setStatut(entite.getStatut());
         dto.setCouleur(entite.getCouleur());
         dto.setNotes(entite.getNotes());
+        dto.setUserId(entite.getUserId());
         dto.setDateCreation(entite.getDateCreation());
         dto.setDateModification(entite.getDateModification());
         return dto;
@@ -65,6 +66,7 @@ public class ParcelleMapper {
         entite.setStatut(dto.getStatut());
         entite.setCouleur(dto.getCouleur());
         entite.setNotes(dto.getNotes());
+        entite.setUserId(dto.getUserId());
         return entite;
     }
 

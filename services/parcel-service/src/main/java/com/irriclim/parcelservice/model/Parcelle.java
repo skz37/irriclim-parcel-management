@@ -57,6 +57,9 @@ public class Parcelle {
 
     private String notes;
 
+    @Column(name = "user_id")
+    private String userId;
+
     @Column(name = "date_creation", updatable = false)
     private LocalDateTime dateCreation;
 
@@ -239,6 +242,14 @@ public class Parcelle {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
     public LocalDateTime getDateCreation() {

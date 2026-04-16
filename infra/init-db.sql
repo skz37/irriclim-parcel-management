@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS parcelles (
     couleur               VARCHAR(50),
     notes                 TEXT,
     date_creation         TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW(),
-    date_modification     TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
+    date_modification     TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW(),
+    user_id               VARCHAR(255) NOT NULL DEFAULT 'test_auth@irriclim.com'
 );
 
 -- ═══════════════════════════════════════════════
@@ -54,7 +55,7 @@ CREATE INDEX idx_parcelles_adresse   ON parcelles (adresse);
 -- ═══════════════════════════════════════════════
 INSERT INTO parcelles (nom, surface_ha, densite_arbres_ha, date_plantation, profondeur_racines_cm,
                        latitude, longitude, adresse, type_sol, type_irrigation,
-                       cultures, statut, couleur, notes)
+                       cultures, statut, couleur, notes, user_id)
 VALUES
     -- Parcelle 1 : Oliviers à Meknès
     ('Parcelle Oliviers Meknès',
@@ -94,7 +95,7 @@ VALUES
      31.9314, -4.4267, 'Oasis de Ziz, Errachidia',
      'Sableux', 'Irrigation par submersion',
      'Palmiers dattiers (Mejhoul)', 'Active', '#795548',
-     'Oasis traditionnelle. Variété Mejhoul premium.'),
+     'Oasis traditionnelle. Variété Mejhoul premium.', 'test_auth@irriclim.com'),
 
     -- Parcelle 6 : Vignoble à Meknès (inactive)
     ('Ancien Vignoble Meknès',
@@ -102,7 +103,7 @@ VALUES
      33.8700, -5.5300, 'Région viticole Meknès',
      'Argileux', 'Goutte à goutte',
      'Vignes', 'Inactive', '#9E9E9E',
-     'Vignoble en reconversion. Prévu pour oliviers en 2026.'),
+     'Vignoble en reconversion. Prévu pour oliviers en 2026.', 'test_auth@irriclim.com'),
 
     -- Parcelle 7 : Arganiers à Essaouira
     ('Parcelle Arganiers Essaouira',
@@ -110,7 +111,7 @@ VALUES
      31.5085, -9.7595, 'Zone protégée, Essaouira',
      'Rocheux', 'Pluvial',
      'Arganiers', 'Active', '#8BC34A',
-     'Arganiers endémiques. Culture biologique certifiée.'),
+     'Arganiers endémiques. Culture biologique certifiée.', 'test_auth@irriclim.com'),
 
     -- Parcelle 8 : Amandiers à Tafraout
     ('Parcelle Amandiers Tafraout',
@@ -118,7 +119,7 @@ VALUES
      29.7227, -8.9752, 'Vallée de Tafraout, Anti-Atlas',
      'Rocheux', 'Goutte à goutte',
      'Amandiers', 'Active', '#CDDC39',
-     'Terrasses en montagne. Floraison spectaculaire en février.');
+     'Terrasses en montagne. Floraison spectaculaire en février.', 'test_auth@irriclim.com');
 
 -- ═══════════════════════════════════════════════
 -- Vérification
@@ -144,7 +145,8 @@ CREATE TABLE IF NOT EXISTS cultures (
     kc_culture          DOUBLE PRECISION NOT NULL 
         CHECK (kc_culture >= 0.0 AND kc_culture <= 1.2),
     created_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at          TIMESTAMP
+    updated_at          TIMESTAMP,
+    user_id             VARCHAR(255) NOT NULL DEFAULT 'test_auth@irriclim.com'
 );
 
 -- Table : observations
@@ -198,10 +200,10 @@ CREATE INDEX IF NOT EXISTS idx_irrigations_culture     ON irrigations(culture_id
 CREATE INDEX IF NOT EXISTS idx_alertes_culture         ON alertes(culture_id);
 
 -- Données d'exemple
-INSERT INTO cultures (parcelle_id, type_agrume, saison, stade_phenologique, kc_culture) VALUES
-    (1, 'ORANGER',      'PRINTEMPS', 'FLORAISON',      0.65),
-    (2, 'MANDARINIER',  'ETE',       'GROSSISSEMENT',  0.85),
-    (3, 'CLEMENTINIER', 'AUTOMNE',   'NOUAISON',       0.75);
+INSERT INTO cultures (parcelle_id, type_agrume, saison, stade_phenologique, kc_culture, user_id) VALUES
+    (1, 'ORANGER',      'PRINTEMPS', 'FLORAISON',      0.65, 'test_auth@irriclim.com'),
+    (2, 'MANDARINIER',  'ETE',       'GROSSISSEMENT',  0.85, 'test_auth@irriclim.com'),
+    (3, 'CLEMENTINIER', 'AUTOMNE',   'NOUAISON',       0.75, 'test_auth@irriclim.com');
 
 INSERT INTO observations (culture_id, date_observation, type_observation, description, temperature_relevee, humidite_sol, etat_sante, created_by) VALUES
     (1, '2026-03-15', 'Visuelle', 'Floraison abondante', 22.50, 65.00, 'Bon', 'admin');

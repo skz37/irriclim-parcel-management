@@ -17,6 +17,7 @@ public class CultureMapper {
                 .saison(culture.getSaison())
                 .stadePhenologique(culture.getStadePhenologique())
                 .kcCulture(culture.getKcCulture())
+                .userId(culture.getUserId())
                 .createdAt(culture.getCreatedAt())
                 .updatedAt(culture.getUpdatedAt())
                 .build();
@@ -42,6 +43,7 @@ public class CultureMapper {
                 .saison(dto.getSaison())
                 .stadePhenologique(dto.getStadePhenologique())
                 .kcCulture(dto.getKcCulture())
+                .userId(dto.getUserId())
                 .build();
     }
 }

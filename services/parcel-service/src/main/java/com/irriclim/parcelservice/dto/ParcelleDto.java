@@ -37,6 +37,7 @@ public class ParcelleDto {
     private String statut;
     private String couleur;
     private String notes;
+    private String userId;
     private LocalDateTime dateCreation;
     private LocalDateTime dateModification;
 
@@ -49,7 +50,7 @@ public class ParcelleDto {
             LocalDate datePlantation, Integer profondeurRacinesCm,
             Double latitude, Double longitude, String adresse,
             String typeSol, String typeIrrigation, String cultures,
-            String statut, String couleur, String notes,
+            String statut, String couleur, String notes, String userId,
             LocalDateTime dateCreation, LocalDateTime dateModification) {
         this.id = id;
         this.nom = nom;
@@ -66,6 +67,7 @@ public class ParcelleDto {
         this.statut = statut;
         this.couleur = couleur;
         this.notes = notes;
+        this.userId = userId;
         this.dateCreation = dateCreation;
         this.dateModification = dateModification;
     }
@@ -192,12 +194,16 @@ public class ParcelleDto {
         this.notes = notes;
     }
 
-    public LocalDateTime getDateCreation() {
-        return dateCreation;
-    }
-
     public void setDateCreation(LocalDateTime dateCreation) {
         this.dateCreation = dateCreation;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
     public LocalDateTime getDateModification() {

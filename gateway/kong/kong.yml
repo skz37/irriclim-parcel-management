@@ -68,7 +68,7 @@ services:
 plugins:
   - name: rate-limiting
     config:
-      minute: 100
+      minute: 1000
       policy: redis
       redis_host: redis
       redis_port: 6379

@@ -12,18 +12,18 @@ import java.util.List;
 @Repository
 public interface CultureRepository extends JpaRepository<Culture, Long> {
 
-        // Trouver les cultures d'une parcelle
-        List<Culture> findByParcelleId(Long parcelleId);
+        // Trouver les cultures par utilisateur
+        List<Culture> findByUserId(String userId);
+
+        // Trouver les cultures d'une parcelle pour un utilisateur spécifique
+        List<Culture> findByUserIdAndParcelleId(String userId, Long parcelleId);
 
         // Trouver les cultures par type d'agrume
-        List<Culture> findByTypeAgrume(TypeAgrume typeAgrume);
+        List<Culture> findByUserIdAndTypeAgrume(String userId, TypeAgrume typeAgrume);
 
         // Trouver les cultures par saison
-        List<Culture> findBySaison(Saison saison);
+        List<Culture> findByUserIdAndSaison(String userId, Saison saison);
 
         // Trouver les cultures par stade phénologique
-        List<Culture> findByStadePhenologique(StadePhenologique stadePhenologique);
-
-        // Trouver les cultures d'une parcelle par type d'agrume
-        List<Culture> findByParcelleIdAndTypeAgrume(Long parcelleId, TypeAgrume typeAgrume);
+        List<Culture> findByUserIdAndStadePhenologique(String userId, StadePhenologique stadePhenologique);
 }

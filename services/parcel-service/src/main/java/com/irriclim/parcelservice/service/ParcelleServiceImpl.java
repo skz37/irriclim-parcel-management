@@ -44,27 +44,29 @@ public class ParcelleServiceImpl implements ParcelleService {
     }
 
     @Override
-    public List<ParcelleDto> recupererToutesParcelles() {
-        log.info("Récupération de toutes les parcelles");
-        return parcelleRepository.findAll()
+    public List<ParcelleDto> recupererToutesParcelles(String userId) {
+        log.info("Récupération de toutes les parcelles pour l'utilisateur : {}", userId);
+        return parcelleRepository.findByUserId(userId)
                 .stream()
                 .map(p -> parcelleMapper.versDto(p))
                 .collect(Collectors.toList());
     }
 
     @Override
-    public ParcelleDto recupererParcelleParId(Long id) {
-        log.info("Récupération de la parcelle avec l'id : {}", id);
+    public ParcelleDto recupererParcelleParId(Long id, String userId) {
+        log.info("Récupération de la parcelle avec l'id : {} pour l'utilisateur : {}", id, userId);
         Parcelle parcelle = parcelleRepository.findById(id)
+                .filter(p -> p.getUserId().equals(userId))
                 .orElseThrow(() -> new RessourceNonTrouveeException("Parcelle", id));
         return parcelleMapper.versDto(parcelle);
     }
 
     @Override
     @Transactional
-    public ParcelleDto creerParcelle(ParcelleDto dto) {
-        log.info("Création d'une nouvelle parcelle : {}", dto.getNom());
+    public ParcelleDto creerParcelle(ParcelleDto dto, String userId) {
+        log.info("Création d'une nouvelle parcelle : {} pour l'utilisateur : {}", dto.getNom(), userId);
         Parcelle parcelle = parcelleMapper.versEntite(dto);
+        parcelle.setUserId(userId);
         Parcelle sauvegardee = parcelleRepository.save(parcelle);
         log.info("Parcelle créée avec l'id : {}", sauvegardee.getId());
         return parcelleMapper.versDto(sauvegardee);
@@ -72,9 +74,10 @@ public class ParcelleServiceImpl implements ParcelleService {
 
     @Override
     @Transactional
-    public ParcelleDto modifierParcelle(Long id, ParcelleDto dto) {
-        log.info("Modification de la parcelle avec l'id : {}", id);
+    public ParcelleDto modifierParcelle(Long id, ParcelleDto dto, String userId) {
+        log.info("Modification de la parcelle avec l'id : {} pour l'utilisateur : {}", id, userId);
         Parcelle existante = parcelleRepository.findById(id)
+                .filter(p -> p.getUserId().equals(userId))
                 .orElseThrow(() -> new RessourceNonTrouveeException("Parcelle", id));
 
         parcelleMapper.mettreAJourEntite(existante, dto);
@@ -85,61 +88,61 @@ public class ParcelleServiceImpl implements ParcelleService {
 
     @Override
     @Transactional
-    public void supprimerParcelle(Long id) {
-        log.info("Suppression de la parcelle avec l'id : {}", id);
-        if (!parcelleRepository.existsById(id)) {
-            throw new RessourceNonTrouveeException("Parcelle", id);
-        }
-        parcelleRepository.deleteById(id);
+    public void supprimerParcelle(Long id, String userId) {
+        log.info("Suppression de la parcelle avec l'id : {} pour l'utilisateur : {}", id, userId);
+        Parcelle parcelle = parcelleRepository.findById(id)
+                .filter(p -> p.getUserId().equals(userId))
+                .orElseThrow(() -> new RessourceNonTrouveeException("Parcelle", id));
+        parcelleRepository.delete(parcelle);
         log.info("Parcelle supprimée : {}", id);
     }
 
     @Override
-    public Map<String, Object> recupererStatistiques() {
-        log.info("Calcul des statistiques des parcelles");
-        List<Parcelle> toutesLesParcelles = parcelleRepository.findAll();
-
+    public Map<String, Object> recupererStatistiques(String userId) {
+        log.info("Calcul des statistiques des parcelles pour l'utilisateur : {} (Optimisé)", userId);
+        
+        long totalParcelles = parcelleRepository.countByUserId(userId);
+        long parcellesActives = parcelleRepository.countByUserIdAndStatut(userId, "Active");
+        long parcellesInactives = parcelleRepository.countByUserIdAndStatut(userId, "Inactive");
+        Double surfaceTotale = parcelleRepository.sumSurfaceHa(userId);
+        
         Map<String, Object> stats = new HashMap<>();
-        stats.put("total_parcelles", toutesLesParcelles.size());
-        stats.put("parcelles_actives", parcelleRepository.countByStatut("Active"));
-        stats.put("parcelles_inactives", parcelleRepository.countByStatut("Inactive"));
+        stats.put("total_parcelles", totalParcelles);
+        stats.put("parcelles_actives", parcellesActives);
+        stats.put("parcelles_inactives", parcellesInactives);
+        stats.put("surface_totale_ha", surfaceTotale != null ? Math.round(surfaceTotale * 100.0) / 100.0 : 0.0);
 
-        double surfaceTotale = toutesLesParcelles.stream()
-                .filter(p -> p.getSurfaceHa() != null)
-                .mapToDouble(Parcelle::getSurfaceHa)
-                .sum();
-        stats.put("surface_totale_ha", Math.round(surfaceTotale * 100.0) / 100.0);
-
-        double surfaceMoyenne = toutesLesParcelles.stream()
-                .filter(p -> p.getSurfaceHa() != null)
-                .mapToDouble(Parcelle::getSurfaceHa)
-                .average()
-                .orElse(0.0);
-        stats.put("surface_moyenne_ha", Math.round(surfaceMoyenne * 100.0) / 100.0);
-
-        double densiteMoyenne = toutesLesParcelles.stream()
-                .filter(p -> p.getDensiteArbresHa() != null)
-                .mapToInt(Parcelle::getDensiteArbresHa)
-                .average()
-                .orElse(0.0);
-        stats.put("densite_moyenne_arbres_ha", Math.round(densiteMoyenne * 100.0) / 100.0);
+        if (totalParcelles > 0) {
+            stats.put("surface_moyenne_ha", surfaceTotale != null ? Math.round((surfaceTotale / totalParcelles) * 100.0) / 100.0 : 0.0);
+        } else {
+            stats.put("surface_moyenne_ha", 0.0);
+        }
 
         return stats;
     }
 
     @Override
-    public List<ParcelleDto> rechercherParcelles(String terme) {
-        log.info("Recherche de parcelles avec le terme : {}", terme);
-        return parcelleRepository.rechercherParNomOuAdresse(terme)
+    public List<ParcelleDto> rechercherParcelles(String terme, String userId) {
+        log.info("Recherche de parcelles avec le terme : {} pour l'utilisateur : {}", terme, userId);
+        return parcelleRepository.rechercherParNomOuAdresse(terme, userId)
                 .stream()
                 .map(p -> parcelleMapper.versDto(p))
                 .collect(Collectors.toList());
     }
 
     @Override
-    public List<ParcelleDto> filtrerParStatut(String statut) {
-        log.info("Filtrage des parcelles par statut : {}", statut);
-        return parcelleRepository.findByStatut(statut)
+    public List<ParcelleDto> filtrerParStatut(String statut, String userId) {
+        log.info("Filtrage des parcelles par statut : {} pour l'utilisateur : {}", statut, userId);
+        return parcelleRepository.findByUserIdAndStatut(userId, statut)
+                .stream()
+                .map(p -> parcelleMapper.versDto(p))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ParcelleDto> recupererParcellesRecentes(String userId) {
+        log.info("Récupération des 3 parcelles les plus récentes pour l'utilisateur : {}", userId);
+        return parcelleRepository.findTop3ByUserIdOrderByIdDesc(userId)
                 .stream()
                 .map(p -> parcelleMapper.versDto(p))
                 .collect(Collectors.toList());

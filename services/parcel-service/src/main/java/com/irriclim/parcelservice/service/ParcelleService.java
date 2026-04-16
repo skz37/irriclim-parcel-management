@@ -16,43 +16,21 @@ import java.util.Map;
  */
 public interface ParcelleService {
 
-    /**
-     * Récupère toutes les parcelles.
-     */
-    List<ParcelleDto> recupererToutesParcelles();
+    List<ParcelleDto> recupererToutesParcelles(String userId);
 
-    /**
-     * Récupère une parcelle par son identifiant.
-     */
-    ParcelleDto recupererParcelleParId(Long id);
+    ParcelleDto recupererParcelleParId(Long id, String userId);
 
-    /**
-     * Crée une nouvelle parcelle.
-     */
-    ParcelleDto creerParcelle(ParcelleDto dto);
+    ParcelleDto creerParcelle(ParcelleDto dto, String userId);
 
-    /**
-     * Met à jour une parcelle existante.
-     */
-    ParcelleDto modifierParcelle(Long id, ParcelleDto dto);
+    ParcelleDto modifierParcelle(Long id, ParcelleDto dto, String userId);
 
-    /**
-     * Supprime une parcelle par son identifiant.
-     */
-    void supprimerParcelle(Long id);
+    void supprimerParcelle(Long id, String userId);
 
-    /**
-     * Récupère les statistiques globales des parcelles.
-     */
-    Map<String, Object> recupererStatistiques();
+    Map<String, Object> recupererStatistiques(String userId);
 
-    /**
-     * Recherche les parcelles par nom ou adresse.
-     */
-    List<ParcelleDto> rechercherParcelles(String terme);
+    List<ParcelleDto> rechercherParcelles(String terme, String userId);
 
-    /**
-     * Filtre les parcelles par statut.
-     */
-    List<ParcelleDto> filtrerParStatut(String statut);
+    List<ParcelleDto> filtrerParStatut(String statut, String userId);
+
+    List<ParcelleDto> recupererParcellesRecentes(String userId);
 }

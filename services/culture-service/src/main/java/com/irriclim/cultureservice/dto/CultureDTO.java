@@ -18,6 +18,7 @@ public class CultureDTO {
     private Saison saison;
     private StadePhenologique stadePhenologique;
     private Double kcCulture;
+    private String userId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
