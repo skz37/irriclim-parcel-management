@@ -17,14 +17,17 @@ public class PlanningController {
     private final PlanningService planningService;
 
     @PostMapping("/plan/{parcelleId}")
-    public ResponseEntity<IrrigationPlanResponseDTO> genererPlanning(@PathVariable Long parcelleId) {
-        IrrigationPlanResponseDTO response = planningService.genererPlanning(parcelleId);
+    public ResponseEntity<IrrigationPlanResponseDTO> genererPlanning(
+            @PathVariable Long parcelleId,
+            @RequestHeader(org.springframework.http.HttpHeaders.AUTHORIZATION) String token) {
+        IrrigationPlanResponseDTO response = planningService.genererPlanning(parcelleId, token);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/history")
     public ResponseEntity<List<IrrigationPlanHistoryDTO>> consulterHistorique(
-            @RequestParam(required = false) Long parcelleId) {
-        return ResponseEntity.ok(planningService.consulterHistorique(parcelleId));
+            @RequestParam(required = false) Long parcelleId,
+            @RequestHeader(org.springframework.http.HttpHeaders.AUTHORIZATION) String token) {
+        return ResponseEntity.ok(planningService.consulterHistorique(parcelleId, token));
     }
 }

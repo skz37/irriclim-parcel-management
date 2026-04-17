@@ -33,11 +33,11 @@ public class PlanningService {
     private final FeatureEngineeringService featureEngineeringService;
 
     @Transactional
-    public IrrigationPlanResponseDTO genererPlanning(Long parcelleId) {
-        log.info("Generating planning for parcel ID: {}", parcelleId);
+    public IrrigationPlanResponseDTO genererPlanning(Long parcelleId, String token) {
+        log.info("Generating planning for parcel ID: {} with token", parcelleId);
         
         // 1. Fetch Parcel data
-        Map<String, Object> parcelleData = parcelServiceClient.getParcelle(parcelleId);
+        Map<String, Object> parcelleData = parcelServiceClient.getParcelle(parcelleId, token);
         Double lat = getDouble(parcelleData.get("latitude"));
         Double lon = getDouble(parcelleData.get("longitude"));
 
@@ -47,7 +47,7 @@ public class PlanningService {
         }
 
         // 2. Fetch Culture data
-        List<CultureDTO> cultures = cultureServiceClient.getCulturesByParcelId(parcelleId);
+        List<CultureDTO> cultures = cultureServiceClient.getCulturesByParcelId(parcelleId, token);
         if (cultures == null || cultures.isEmpty()) {
             log.error("No culture found for parcel ID: {}", parcelleId);
             throw new IllegalArgumentException("Aucune culture associée à cette parcelle.");
@@ -110,7 +110,7 @@ public class PlanningService {
     }
 
     @Transactional(readOnly = true)
-    public List<IrrigationPlanHistoryDTO> consulterHistorique(Long parcelleId) {
+    public List<IrrigationPlanHistoryDTO> consulterHistorique(Long parcelleId, String token) {
         List<PlanIrrigation> plans = parcelleId == null
                 ? planIrrigationRepository.findAllByOrderByCreeLeDesc()
                 : planIrrigationRepository.findByParcelleIdOrderByCreeLeDesc(parcelleId);
