@@ -44,7 +44,52 @@ Rel(weather, meteo, "Appel REST")
 
 ---
 
-## 2. Diagramme de Classes Détaillé (Attributs & Fonctions)
+## 2. Diagramme de Cas d'Utilisation (Use Case Diagram)
+Ce diagramme définit les fonctionnalités offertes par le système aux utilisateurs.
+
+```plantuml
+@startuml Use_Case_Diagram
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Agriculteur" as User
+actor "Open-Meteo API" as Meteo <<System>>
+
+rectangle "Plateforme IrriClim" {
+    package "Authentification" {
+        usecase "S'inscrire / Se connecter" as UC1
+        usecase "Gérer son profil" as UC2
+    }
+    
+    package "Gestion d'Exploitation" {
+        usecase "Gérer les parcelles\n(CRUD)" as UC3
+        usecase "Gérer les cultures" as UC4
+        usecase "Visualiser les statistiques" as UC5
+    }
+    
+    package "Planification & IA" {
+        usecase "Générer un plan d'irrigation" as UC6
+        usecase "Consulter l'historique des plans" as UC7
+        usecase "Prédire les besoins (IA)" as UC8
+    }
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+
+UC6 ..> UC8 : <<include>>
+UC6 -- Meteo : "Récupère données"
+@enduml
+```
+
+---
+
+## 3. Diagramme de Classes Détaillé (Attributs & Fonctions)
 Ce diagramme détaille la structure interne des services.
 
 ```plantuml
@@ -172,7 +217,7 @@ PlanningController ..> ParcelleController : "vérifie propriété"
 
 ---
 
-## 3. Diagramme de Base de Données (ERD Final)
+## 4. Diagramme de Base de Données (ERD Final)
 Modèle physique des données à travers les différentes bases PostgreSQL.
 
 ```plantuml
@@ -246,7 +291,7 @@ plan_irrigation.id "1" *-- "0..*" programme_irrigation.plan_id
 
 ---
 
-## 4. Diagramme de Séquence (Génération de Plan)
+## 5. Diagramme de Séquence (Génération de Plan)
 Ce diagramme illustre le flux complexe entre les microservices.
 
 ```plantuml
