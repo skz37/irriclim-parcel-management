@@ -1,6 +1,6 @@
 # Analyse Système & Diagrammes UML IrriClim
 
-Après analyse approfondie des microservices, voici les diagrammes UML corrigés incluant les fonctions (méthodes) principales pour chaque classe.
+Après analyse approfondie des microservices, voici les diagrammes UML corrigés incluant les **attributs** et les **méthodes** (fonctions) détaillés pour chaque classe.
 
 ---
 
@@ -44,72 +44,128 @@ Rel(weather, meteo, "Appel REST")
 
 ---
 
-## 2. Diagramme de Classes (avec Fonctions)
-Ce diagramme détaille les attributs et les méthodes clés identifiées dans le code.
+## 2. Diagramme de Classes Détaillé (Attributs & Fonctions)
+Ce diagramme détaille la structure interne des services.
 
 ```plantuml
-@startuml Class_Diagram_Detailed
+@startuml Class_Diagram_Full
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
+skinparam packageStyle frame
 
-package "Auth Service" {
+package "Auth Service (Identity)" {
+    class User {
+        - Integer id
+        - String email
+        - String password
+        - String firstName
+        - String lastName
+        - List<String> roles
+        - UserStatus status
+        + getId() : Integer
+        + getEmail() : String
+        + getRoles() : List
+        + isActive() : boolean
+    }
+
     class AuthController {
-        + login(credentials) : JWT
-        + register(userDTO) : User
-        + me(token) : User
+        + login(credentials) : ResponseEntity<JWT>
+        + register(userDto) : ResponseEntity<User>
+        + me(token) : ResponseEntity<User>
+        + resetPassword(email) : ResponseEntity
     }
 }
 
-package "Parcel Service" {
+package "Parcel Service (GIS)" {
+    class Parcelle {
+        - Long id
+        - String nom
+        - Double surfaceHa
+        - Double latitude
+        - Double longitude
+        - Integer profondeurRacinesCm
+        - String typeSol
+        - String userId
+        + calculerProfondeurRacines() : void
+        + getNom() : String
+        + getSurfaceHa() : Double
+    }
+
     class ParcelleController {
-        + recupererToutesParcelles(token) : List<Parcelle>
-        + recupererParcelleParId(id, token) : Parcelle
-        + creerParcelle(parcelleDTO, token) : Parcelle
-        + modifierParcelle(id, parcelleDTO, token) : Parcelle
+        + recupererToutesParcelles(token) : List<ParcelleDto>
+        + recupererParcelleParId(id, token) : ParcelleDto
+        + creerParcelle(dto, token) : ParcelleDto
+        + modifierParcelle(id, dto, token) : ParcelleDto
         + supprimerParcelle(id, token) : void
-        + recupererStatistiques(token) : Stats
+        + recupererStatistiques(token) : Map
     }
 }
 
-package "Culture Service" {
+package "Culture Service (Agronomy)" {
+    class Culture {
+        - Long id
+        - Long parcelleId
+        - TypeAgrume typeAgrume
+        - StadePhenologique stade
+        - Double kcCulture
+        - String userId
+        + getId() : Long
+        + getKcCulture() : Double
+    }
+
     class CultureController {
-        + getCulturesByParcelId(parcelId, token) : List<Culture>
-        + creerCulture(cultureDTO, token) : Culture
-        + modifierCulture(id, cultureDTO, token) : Culture
+        + getCulturesByParcelId(parcelId, token) : List<CultureDto>
+        + creerCulture(dto, token) : CultureDto
+        + modifierCulture(id, dto, token) : CultureDto
         + supprimerCulture(id, token) : void
     }
 }
 
-package "Weather Service" {
-    class WeatherController {
-        + getTimeseries(lat, lon, hist, fore) : WeatherData
+package "Planning Service (Orchestrator)" {
+    class PlanIrrigation {
+        - Long id
+        - Long parcelleId
+        - Double totalEauLitres
+        - LocalDateTime creeLe
+        + getId() : Long
+        + getTotalEauLitres() : Double
     }
-}
 
-package "Planning Service" {
+    class ProgrammeIrrigation {
+        - Long id
+        - LocalDate dateIrrigation
+        - Double eauLitres
+        + getDate() : LocalDate
+        + getEau() : Double
+    }
+
     class PlanningController {
-        + genererPlanning(parcelId, token) : Plan
-        + consulterHistorique(parcelId, token) : List<Plan>
-    }
-    
-    class FeatureEngineeringService {
-        + buildFeatures(parcel, culture, weather) : List<Feature>
+        + genererPlanning(parcelId, token) : PlanDto
+        + consulterHistorique(parcelId, token) : List<PlanDto>
     }
 }
 
-package "AI Service" {
+package "Intelligence (AI & Weather)" {
     class AIController {
         + predict_15d(request) : Predictions
     }
+    
+    class WeatherController {
+        + getTimeseries(lat, lon) : WeatherData
+    }
 }
 
-'' Relations
-AuthController ..> ParcelleController : "Secures via JWT"
-PlanningController --> ParcelleController : "fetch Parcel"
-PlanningController --> CultureController : "fetch Culture"
-PlanningController --> WeatherController : "fetch Weather"
-PlanningController --> AIController : "request Inference"
-PlanningController ..> FeatureEngineeringService : "uses"
+'' Associations Logiques (via UUID/IDs)
+User "1" -- "0..*" Parcelle : "possède (userId)"
+User "1" -- "0..*" Culture : "gère (userId)"
+Parcelle "1" -- "0..*" Culture : "contient (parcelleId)"
+Parcelle "1" -- "0..*" PlanIrrigation : "planifié pour"
+PlanIrrigation "1" *-- "0..*" ProgrammeIrrigation : "composé de"
+
+'' Dépendances entre Contrôleurs
+PlanningController ..> AIController : "demande inférence"
+PlanningController ..> WeatherController : "demande météo"
+PlanningController ..> ParcelleController : "vérifie propriété"
 
 @enduml
 ```
@@ -129,7 +185,10 @@ package "auth_db" {
         --
         email : VARCHAR (Unique)
         password : VARCHAR
+        first_name : VARCHAR
+        last_name : VARCHAR
         roles : JSON
+        status : VARCHAR
     }
 }
 
@@ -142,7 +201,7 @@ package "parcels_db" {
         latitude : DOUBLE
         longitude : DOUBLE
         profondeur_racines_cm : INT
-        user_id : VARCHAR (FK)
+        user_id : VARCHAR (FK Logique)
     }
 }
 
@@ -187,46 +246,41 @@ plan_irrigation.id "1" *-- "0..*" programme_irrigation.plan_id
 
 ---
 
-## 4. Diagramme de Séquence (Flux Nominal)
-Génération d'un plan d'irrigation avec validation du Token.
+## 4. Diagramme de Séquence (Génération de Plan)
+Ce diagramme illustre le flux complexe entre les microservices.
 
 ```plantuml
-@startuml Sequence_Complete
-actor User
+@startuml Sequence_Planning
+actor Agriculteur
 participant "React UI" as UI
-participant "Kong" as K
-participant "Auth" as A
-participant "Planning" as P
-participant "Parcel" as Par
-participant "Culture" as Cul
-participant "Weather" as W
-participant "AI" as AI
+participant "Kong Gateway" as K
+participant "Planning Service" as P
+participant "Parcel Service" as Par
+participant "Weather Service" as W
+participant "AI Service (ML)" as AI
 
-User -> UI : Clique "Générer Plan"
+Agriculteur -> UI : Demande Planning
 UI -> K : POST /api/irrigation/plan/{id} (JWT)
-K -> P : Forward request
+K -> P : Proxy request
+activate P
 
-group Extraction & Validation
-    P -> Par : GET /api/parcels/{id} (JWT)
-    Par -> Par : Validate JWT
-    Par --> P : Parcel Data (Lat/Lon)
-    
-    P -> Cul : GET /api/cultures/parcel/{id} (JWT)
-    Cul -> Cul : Validate JWT
-    Cul --> P : Culture Data (Kc/Stage)
-end
+P -> Par : GET /api/parcels/{id} (JWT)
+Par -> Par : Extraire userId du JWT
+Par --> P : OK (Données Parcelle)
 
-P -> W : GET /api/weather/timeseries
-W --> P : Weather Data (Hist/Fore)
+P -> W : GET /api/weather/timeseries (Lat, Lon)
+W --> P : Données Météo (Hist + Fore)
 
-P -> P : Feature Engineering
+P -> P : Feature Engineering (Data Prep)
 
-P -> AI : POST /api/ai/predict-15d
-AI --> P : Predictions (Liters/Day)
+P -> AI : POST /api/ai/predict (Features)
+AI --> P : [V1, V2, ..., V15] (Litres/jour)
 
-P -> P : Save to DB
-P --> K : Plan Response
-K --> UI : Display Plan
-UI -> User : Affiche le tableau 15 jours
+P -> P : Créer PlanIrrigation & Programmes
+P --> K : JSON (Plan Complet)
+deactivate P
+
+K --> UI : 200 OK
+UI -> Agriculteur : Affiche Calendrier 15 jours
 @enduml
 ```
