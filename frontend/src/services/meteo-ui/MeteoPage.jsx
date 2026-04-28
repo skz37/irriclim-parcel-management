@@ -160,7 +160,7 @@ const MeteoPage = () => {
                   </div>
                   <div className="bg-white/20 backdrop-blur-md rounded-2xl p-4 text-center min-w-[120px] hidden sm:block">
                     <Thermometer className="mx-auto mb-2 text-emerald-200" size={24}/>
-                    <p className="text-3xl font-bold">{weatherData.forecast[0]?.relativehumidity_2m}<span className="text-sm font-normal">%</span></p>
+                    <p className="text-3xl font-bold">{Number(weatherData.forecast[0]?.relativehumidity_2m || 0).toFixed(2)}<span className="text-sm font-normal">%</span></p>
                     <p className="text-xs text-emerald-200 font-semibold uppercase mt-1">Humidité</p>
                   </div>
                 </div>

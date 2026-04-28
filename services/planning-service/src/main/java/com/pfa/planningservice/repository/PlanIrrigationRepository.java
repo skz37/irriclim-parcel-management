@@ -10,4 +10,5 @@ import java.util.List;
 public interface PlanIrrigationRepository extends JpaRepository<PlanIrrigation, Long> {
     List<PlanIrrigation> findAllByOrderByCreeLeDesc();
     List<PlanIrrigation> findByParcelleIdOrderByCreeLeDesc(Long parcelleId);
+    List<PlanIrrigation> findByParcelleIdInOrderByCreeLeDesc(List<Long> parcelleIds);
 }

@@ -10,6 +10,9 @@ import java.util.Map;
 @FeignClient(name = "api-gateway-parcel", url = "${kong.gateway.url:http://localhost:8000}/api/parcels")
 public interface ParcelServiceClient {
     
+    @GetMapping
+    java.util.List<Map<String, Object>> getAllParcelles(@RequestHeader(HttpHeaders.AUTHORIZATION) String token);
+
     @GetMapping("/{id}")
     Map<String, Object> getParcelle(@PathVariable("id") Long id, @RequestHeader(HttpHeaders.AUTHORIZATION) String token);
 }

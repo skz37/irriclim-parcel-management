@@ -111,9 +111,22 @@ public class PlanningService {
 
     @Transactional(readOnly = true)
     public List<IrrigationPlanHistoryDTO> consulterHistorique(Long parcelleId, String token) {
-        List<PlanIrrigation> plans = parcelleId == null
-                ? planIrrigationRepository.findAllByOrderByCreeLeDesc()
-                : planIrrigationRepository.findByParcelleIdOrderByCreeLeDesc(parcelleId);
+        List<PlanIrrigation> plans;
+        if (parcelleId == null) {
+            List<Map<String, Object>> userParcels = parcelServiceClient.getAllParcelles(token);
+            List<Long> userParcelIds = userParcels.stream()
+                    .filter(p -> p.get("id") != null)
+                    .map(p -> ((Number) p.get("id")).longValue())
+                    .collect(Collectors.toList());
+            
+            if (userParcelIds.isEmpty()) {
+                plans = List.of();
+            } else {
+                plans = planIrrigationRepository.findByParcelleIdInOrderByCreeLeDesc(userParcelIds);
+            }
+        } else {
+            plans = planIrrigationRepository.findByParcelleIdOrderByCreeLeDesc(parcelleId);
+        }
 
         return plans.stream().map(plan ->
                 IrrigationPlanHistoryDTO.builder()
