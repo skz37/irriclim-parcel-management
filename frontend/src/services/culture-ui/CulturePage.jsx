@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Plus, Edit2, Trash2, Search, Filter, Save, 
-  AlertCircle, TrendingUp, MapPin, Leaf, Sun, 
+import {
+  Plus, Edit2, Trash2, Search, Filter, Save,
+  AlertCircle, TrendingUp, MapPin, Leaf, Sun,
   Droplet, Activity, X, RefreshCcw
 } from 'lucide-react';
 import { cultureService } from './api';
@@ -52,7 +52,7 @@ const CulturePage = () => {
       ]);
       // Support du format objet { Parcelles: [...] }
       const parcelsArray = Array.isArray(parcelsData) ? parcelsData : (parcelsData.Parcelles || parcelsData.parcelles || []);
-      
+
       setCultures(culturesData);
       setParcels(parcelsArray.map(convertBackendToFrontend));
       console.log('✅ Données chargées');
@@ -75,7 +75,7 @@ const CulturePage = () => {
   const openModal = (culture = null) => {
     console.log('📂 Opening Modal. Culture:', culture);
     console.log('📦 Available Parcels:', parcels);
-    
+
     if (culture) {
       setEditingCulture(culture);
       setFormData({
@@ -122,7 +122,7 @@ const CulturePage = () => {
         stadePhenologique: formData.stadePhenologique,
         kcCulture: parseFloat(formData.kcCulture)
       };
-      
+
       console.log('📤 Sending to API:', cultureData);
 
 
@@ -157,10 +157,10 @@ const CulturePage = () => {
       setIsDeleting(true);
       console.log(`🗑️ Suppression de la culture ID: ${cultureToDelete.id}`);
       await cultureService.supprimerCulture(cultureToDelete.id);
-      
+
       // Feedback immédiat en local
       setCultures(prev => prev.filter(c => c.id !== cultureToDelete.id));
-      
+
       await loadData(); // Rechargement complet
       cancelDelete();
     } catch (err) {
@@ -273,7 +273,7 @@ const CulturePage = () => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white/40 backdrop-blur-xl p-8 rounded-3xl border border-white/40 shadow-xl">
             <div>
               <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600 mb-2">
-                🍊 IrriClim - Culture Service
+                IrriClim - Culture Service
               </h1>
               <p className="text-gray-600 font-medium">Gestion agronomique avancée des cultures d'agrumes.</p>
             </div>
@@ -433,7 +433,7 @@ const CulturePage = () => {
         {isModalOpen && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <div className="fixed inset-0 bg-emerald-900/40 backdrop-blur-md" onClick={closeModal} />
-            
+
             <div className="relative bg-white rounded-[2.5rem] w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in duration-300">
               <div className="bg-gradient-to-r from-emerald-600 to-teal-600 p-8 text-white">
                 <div className="flex items-center justify-between">
@@ -443,7 +443,7 @@ const CulturePage = () => {
                     </h2>
                     <p className="text-emerald-100 font-medium opacity-80 mt-1">Paramétrez les détails agronomiques.</p>
                   </div>
-                  <button 
+                  <button
                     onClick={closeModal}
                     className="p-2 hover:bg-white/20 rounded-xl transition-colors"
                   >
@@ -454,7 +454,7 @@ const CulturePage = () => {
 
               <form onSubmit={handleSave} className="p-8 space-y-6">
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2 px-1">📍 Sélectionner la Parcelle *</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 px-1">Sélectionner la Parcelle *</label>
                   <select
                     name="parcelleId"
                     value={formData.parcelleId}
@@ -467,13 +467,13 @@ const CulturePage = () => {
                       .filter(p => !cultures.some(c => c.parcelleId === p.id) || (editingCulture && editingCulture.parcelleId === p.id))
                       .map(p => (
                         <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
+                      ))}
                   </select>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 px-1">🍊 Type d'agrume *</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-2 px-1">Type d'agrume *</label>
                     <select
                       name="typeAgrume"
                       value={formData.typeAgrume}
@@ -488,7 +488,7 @@ const CulturePage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 px-1">🌤️ Saison *</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-2 px-1">Saison *</label>
                     <select
                       name="saison"
                       value={formData.saison}
@@ -504,7 +504,7 @@ const CulturePage = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2 px-1">🌱 Stade phénologique *</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 px-1">Stade phénologique *</label>
                   <select
                     name="stadePhenologique"
                     value={formData.stadePhenologique}
@@ -520,7 +520,7 @@ const CulturePage = () => {
 
                 <div>
                   <div className="flex justify-between items-center mb-2 px-1">
-                    <label className="text-sm font-bold text-gray-700">💧 Coefficient Cultural (Kc)</label>
+                    <label className="text-sm font-bold text-gray-700">Coefficient Cultural (Kc)</label>
                     <span className="text-emerald-600 font-black text-lg">{formData.kcCulture}</span>
                   </div>
                   <input
@@ -567,13 +567,13 @@ const CulturePage = () => {
               <div className="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Trash2 size={40} />
               </div>
-              
+
               <h3 className="text-2xl font-black text-center text-gray-800 mb-2">Supprimer la culture</h3>
               <p className="text-gray-500 text-center mb-8">
-                Voulez-vous vraiment supprimer la culture pour <span className="font-bold text-red-600">"{getParcelName(cultureToDelete?.parcelleId)}"</span> ? 
+                Voulez-vous vraiment supprimer la culture pour <span className="font-bold text-red-600">"{getParcelName(cultureToDelete?.parcelleId)}"</span> ?
                 <br /><span className="text-sm italic">Cette action supprimera toutes les données agronomiques associées.</span>
               </p>
-              
+
               <div className="flex gap-4">
                 <button
                   onClick={cancelDelete}

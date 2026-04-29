@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Droplets } from 'lucide-react';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { Droplets, ArrowLeft } from 'lucide-react';
 import LoginForm from './components/LoginForm';
 import RegisterForm from './components/RegisterForm';
 import VerifyPinForm from './components/VerifyPinForm';
@@ -91,8 +91,11 @@ const AuthPage = () => {
           {/* Carte principale */}
           <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden">
             {/* En-tête gradient */}
-            <div className="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 p-8">
-              <div className="flex items-center justify-center gap-4 mb-2">
+            <div className="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 p-8 relative">
+              <Link to="/" className="absolute top-4 left-4 text-white/90 hover:text-white transition-colors flex items-center gap-1.5 text-sm font-medium bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full shadow-sm">
+                <ArrowLeft size={16} /> Accueil
+              </Link>
+              <div className="flex items-center justify-center gap-4 mb-2 mt-4">
                 <div className="bg-white/20 backdrop-blur-sm p-3 rounded-xl">
                   <Droplets className="text-white" size={32} />
                 </div>

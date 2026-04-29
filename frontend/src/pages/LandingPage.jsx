@@ -12,6 +12,10 @@ import {
   Menu,
   X
 } from 'lucide-react';
+import dashboardPreview from '../assets/dashboard-preview.png';
+import oncaLogo from '../assets/onca-logo.png';
+import creditAgricoleLogo from '../assets/credit-agricole-logo.jpg';
+import draLogo from '../assets/dra-logo.jpg';
 
 const LandingPage = () => {
   const [isScrolled, setIsScrolled] = React.useState(false);
@@ -31,7 +35,10 @@ const LandingPage = () => {
       <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white/80 backdrop-blur-md shadow-sm py-4' : 'bg-transparent py-6'}`}>
         <div className="container mx-auto px-6 max-w-7xl">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+            <div 
+              className="flex items-center gap-2 cursor-pointer transition-transform hover:scale-105 active:scale-95"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
               <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-400 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-200">
                 <Leaf className="w-6 h-6 text-white" />
               </div>
@@ -112,14 +119,8 @@ const LandingPage = () => {
           {/* Dashboard Preview Mockup */}
           <div className="mt-20 relative mx-auto max-w-5xl">
             <div className="absolute -inset-1 bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-2xl blur opacity-30"></div>
-            <div className="relative bg-white/80 backdrop-blur-xl border border-white/40 shadow-2xl rounded-2xl overflow-hidden aspect-[16/9] flex items-center justify-center">
-               <div className="text-center p-8">
-                  <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <BarChart3 className="w-10 h-10 text-emerald-600" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-slate-700 mb-2">Interface Premium</h3>
-                  <p className="text-slate-500">Un tableau de bord unifié pour toutes vos données agricoles.</p>
-               </div>
+            <div className="relative bg-white/80 backdrop-blur-xl border border-white/40 shadow-2xl rounded-2xl overflow-hidden flex items-center justify-center">
+               <img src={dashboardPreview} alt="Dashboard Preview" className="w-full h-auto object-cover" />
             </div>
           </div>
         </div>
@@ -132,11 +133,9 @@ const LandingPage = () => {
             Ils font confiance à notre expertise
           </p>
           <div className="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
-            {/* Placeholder Logos */}
-            <div className="flex items-center gap-2 font-bold text-2xl text-slate-700"><Globe className="w-8 h-8 text-emerald-600" /> AgriTech Corp</div>
-            <div className="flex items-center gap-2 font-bold text-2xl text-slate-700"><Shield className="w-8 h-8 text-blue-600" /> MinAgri</div>
-            <div className="flex items-center gap-2 font-bold text-2xl text-slate-700"><CloudRain className="w-8 h-8 text-cyan-600" /> MeteoData</div>
-            <div className="flex items-center gap-2 font-bold text-2xl text-slate-700"><Leaf className="w-8 h-8 text-green-600" /> BioPartners</div>
+            <img src={oncaLogo} alt="ONCA" className="h-16 md:h-20 object-contain mix-blend-multiply" />
+            <img src={creditAgricoleLogo} alt="Crédit Agricole du Maroc" className="h-16 md:h-20 object-contain mix-blend-multiply" />
+            <img src={draLogo} alt="Direction Régionale de l'Agriculture" className="h-16 md:h-20 object-contain mix-blend-multiply" />
           </div>
         </div>
       </section>
