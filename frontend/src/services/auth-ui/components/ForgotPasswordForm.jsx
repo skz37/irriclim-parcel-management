@@ -38,7 +38,7 @@ const ForgotPasswordForm = ({ onSwitchView }) => {
       <Alert type="success" message={successMessage} />
       <Alert type="error" message={errors.server} />
 
-      <p className="text-sm text-gray-500 leading-relaxed">
+      <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
         Entrez votre adresse email. Si un compte existe, vous recevrez un lien de réinitialisation.
       </p>
 
@@ -64,7 +64,7 @@ const ForgotPasswordForm = ({ onSwitchView }) => {
         {isLoading ? 'Envoi...' : 'Envoyer le lien'}
       </button>
 
-      <div className="text-center text-sm text-gray-600 pt-2">
+      <div className="text-center text-sm text-gray-600 dark:text-gray-300 pt-2">
         <button type="button" onClick={() => onSwitchView('login')} className="text-emerald-600 font-semibold hover:underline">
           Retour connexion
         </button>

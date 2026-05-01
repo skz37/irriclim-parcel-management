@@ -81,7 +81,7 @@ const LoginForm = ({ onSwitchView, onLoginSuccess }) => {
         {isLoading ? 'Connexion...' : 'Se connecter'}
       </button>
 
-      <div className="text-center text-sm text-gray-600 space-y-2 pt-2">
+      <div className="text-center text-sm text-gray-600 dark:text-gray-300 space-y-2 pt-2">
         <p>
           Pas encore de compte ?{' '}
           <button type="button" onClick={() => onSwitchView('register')} className="text-emerald-600 font-semibold hover:underline">

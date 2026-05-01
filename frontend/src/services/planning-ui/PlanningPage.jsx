@@ -129,7 +129,7 @@ const PlanningPage = () => {
   };
 
   return (
-    <div className="flex-1 p-4 md:p-8 relative overflow-y-auto h-screen w-full bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+    <div className="flex-1 p-4 md:p-8 relative overflow-y-auto h-screen w-full bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 transition-colors duration-200">
       <div className="max-w-7xl mx-auto relative z-10">
         
         {/* Header */}
@@ -138,19 +138,19 @@ const PlanningPage = () => {
             <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600 mb-2">
               Emploi du Temps d'Irrigation
             </h1>
-            <p className="text-gray-600 text-lg">Prédiction IA ultra-précise basée sur XGBoost et Features croisées</p>
+            <p className="text-gray-600 dark:text-gray-300 text-lg">Prédiction IA ultra-précise basée sur XGBoost et Features croisées</p>
           </div>
         </div>
 
         {/* Console / Sélection */}
-        <div className="bg-white/80 backdrop-blur-xl rounded-2xl shadow-xl p-6 mb-8 border border-white/20">
+        <div className="bg-white dark:bg-slate-800/80 backdrop-blur-xl rounded-2xl shadow-xl p-6 mb-8 border border-white/20 dark:border-slate-700">
           <div className="flex flex-col md:flex-row gap-4 items-end">
             <div className="flex-1 w-full">
-              <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+              <label className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-2 flex items-center gap-2">
                 <MapPin size={16}/> Quelle parcelle souhaitez-vous planifier ?
               </label>
               <select 
-                className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-3.5 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
                 value={selectedParcelId}
                 onChange={(e) => {
                   setSelectedParcelId(e.target.value);
@@ -191,29 +191,29 @@ const PlanningPage = () => {
             
             {/* Global Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-white rounded-2xl p-6 shadow-lg border-l-4 border-l-blue-500">
-                <p className="text-gray-500 font-semibold mb-1 uppercase text-sm">Volume Global Total (Parcelle)</p>
-                <p className="text-4xl font-black text-gray-800">{Math.round(plan.totalEauLitres)} <span className="text-lg text-gray-500 font-normal">Litres /15j</span></p>
+              <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-lg border-l-4 border-l-blue-500">
+                <p className="text-gray-500 dark:text-gray-400 font-semibold mb-1 uppercase text-sm">Volume Global Total (Parcelle)</p>
+                <p className="text-4xl font-black text-gray-800 dark:text-gray-100">{Math.round(plan.totalEauLitres)} <span className="text-lg text-gray-500 dark:text-gray-400 font-normal">Litres /15j</span></p>
               </div>
               
-              <div className="bg-white rounded-2xl p-6 shadow-lg border-l-4 border-l-teal-500">
-                <p className="text-gray-500 font-semibold mb-1 uppercase text-sm">Nombre d'Arbres</p>
-                <p className="text-4xl font-black text-gray-800">{totalTrees} <span className="text-lg text-gray-500 font-normal">Agrumes</span></p>
+              <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-lg border-l-4 border-l-teal-500">
+                <p className="text-gray-500 dark:text-gray-400 font-semibold mb-1 uppercase text-sm">Nombre d'Arbres</p>
+                <p className="text-4xl font-black text-gray-800 dark:text-gray-100">{totalTrees} <span className="text-lg text-gray-500 dark:text-gray-400 font-normal">Agrumes</span></p>
               </div>
 
-              <div className="bg-white rounded-2xl p-6 shadow-lg border-l-4 border-l-emerald-500">
-                <p className="text-gray-500 font-semibold mb-1 uppercase text-sm">Moyenne par arbre /jour</p>
-                <p className="text-4xl font-black text-gray-800">
-                  {((plan.totalEauLitres / totalTrees) / 15).toFixed(1)} <span className="text-lg text-gray-500 font-normal">L /jour</span>
+              <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-lg border-l-4 border-l-emerald-500">
+                <p className="text-gray-500 dark:text-gray-400 font-semibold mb-1 uppercase text-sm">Moyenne par arbre /jour</p>
+                <p className="text-4xl font-black text-gray-800 dark:text-gray-100">
+                  {((plan.totalEauLitres / totalTrees) / 15).toFixed(1)} <span className="text-lg text-gray-500 dark:text-gray-400 font-normal">L /jour</span>
                 </p>
               </div>
             </div>
 
             {/* Listes de l'emploi du temps */}
-            <div className="bg-white/90 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-gray-100">
+            <div className="bg-white dark:bg-slate-800/90 backdrop-blur-xl rounded-3xl p-6 shadow-xl border border-gray-100 dark:border-slate-700">
               <div className="flex items-center gap-2 mb-6 p-2">
                 <Calendar className="text-teal-600" size={24}/>
-                <h2 className="text-2xl font-black text-gray-800">Cahier d'Irrigation - 15 prochains jours</h2>
+                <h2 className="text-2xl font-black text-gray-800 dark:text-gray-100">Cahier d'Irrigation - 15 prochains jours</h2>
               </div>
               
               <div className="space-y-4">
@@ -234,23 +234,23 @@ const PlanningPage = () => {
                       )}
 
                       {/* Colonne 1 : Date (Calendrier) */}
-                      <div className="flex items-center md:flex-col md:justify-center md:min-w-[120px] bg-white rounded-xl p-3 shadow-inner">
+                      <div className="flex items-center md:flex-col md:justify-center md:min-w-[120px] bg-white dark:bg-slate-800 rounded-xl p-3 shadow-inner">
                         <span className="text-sm font-bold text-gray-400 uppercase tracking-wider">{dayDate.toLocaleDateString('fr-FR', { weekday: 'short' })}</span>
-                        <span className="text-3xl font-black text-gray-800 ml-2 md:ml-0">{dayDate.getDate()}</span>
-                        <span className="text-xs font-bold text-gray-500 md:mt-1 ml-auto md:ml-0">{dayDate.toLocaleDateString('fr-FR', { month: 'short' })}</span>
+                        <span className="text-3xl font-black text-gray-800 dark:text-gray-100 ml-2 md:ml-0">{dayDate.getDate()}</span>
+                        <span className="text-xs font-bold text-gray-500 dark:text-gray-400 md:mt-1 ml-auto md:ml-0">{dayDate.toLocaleDateString('fr-FR', { month: 'short' })}</span>
                       </div>
 
                       {/* Colonne 2 : Dose par ARBRE (L'information clé pour l'agriculteur) */}
                       <div className="flex-1 space-y-2">
                         <div className="flex items-center gap-3">
-                           <div className={`p-2 rounded-full bg-white shadow-sm ${status.iconColor}`}>
+                           <div className={`p-2 rounded-full bg-white dark:bg-slate-800 shadow-sm ${status.iconColor}`}>
                              {litersPerTree === 0 ? <CheckCircle2 size={24}/> : <Droplets size={24}/>}
                            </div>
-                           <h3 className="text-2xl md:text-3xl font-black text-gray-900">
-                              {litersPerTree.toFixed(1)} <span className="text-base font-semibold text-gray-600">Litres / arbre</span>
+                           <h3 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white">
+                              {litersPerTree.toFixed(1)} <span className="text-base font-semibold text-gray-600 dark:text-gray-300">Litres / arbre</span>
                            </h3>
                         </div>
-                        <div className="w-full bg-white/50 h-3 rounded-full overflow-hidden shadow-inner border border-black/5">
+                        <div className="w-full bg-white dark:bg-slate-800/50 h-3 rounded-full overflow-hidden shadow-inner border border-black/5">
                            <div 
                               className={`h-full ${status.barColor} transition-all duration-1000`} 
                               style={{ width: `${Math.min((litersPerTree / 60) * 100, 100)}%` }} // Echelle sur 60L max
@@ -259,13 +259,13 @@ const PlanningPage = () => {
                       </div>
 
                       {/* Colonne 3 : Message Agricole & Dose totale parcelle */}
-                      <div className="md:min-w-[250px] flex flex-col items-start md:items-end justify-center rounded-xl bg-white/40 p-3 h-full">
+                      <div className="md:min-w-[250px] flex flex-col items-start md:items-end justify-center rounded-xl bg-white dark:bg-slate-800/40 p-3 h-full">
                          <div className="flex items-center gap-2 font-bold mb-1">
                             <Info size={16} className={status.iconColor}/> 
                             <span className={status.iconColor}>{status.message}</span>
                          </div>
-                         <div className="text-sm font-semibold text-gray-600 mt-2 bg-white/80 px-3 py-1 rounded-lg">
-                           Dose Parcelle: <span className="text-gray-900">{Math.round(jour.eauLitres)} L</span>
+                         <div className="text-sm font-semibold text-gray-600 dark:text-gray-300 mt-2 bg-white dark:bg-slate-800/80 px-3 py-1 rounded-lg">
+                           Dose Parcelle: <span className="text-gray-900 dark:text-white">{Math.round(jour.eauLitres)} L</span>
                          </div>
                       </div>
                       

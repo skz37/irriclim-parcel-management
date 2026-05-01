@@ -109,7 +109,7 @@ const RegisterForm = ({ onSwitchView, onRegistered }) => {
         {isLoading ? 'Inscription...' : 'Créer un compte'}
       </button>
 
-      <div className="text-center text-sm text-gray-600 pt-2">
+      <div className="text-center text-sm text-gray-600 dark:text-gray-300 pt-2">
         <p>
           Déjà inscrit ?{' '}
           <button type="button" onClick={() => onSwitchView('login')} className="text-emerald-600 font-semibold hover:underline">

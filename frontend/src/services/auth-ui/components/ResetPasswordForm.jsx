@@ -56,7 +56,7 @@ const ResetPasswordForm = ({ token: initialToken = '', onSwitchView }) => {
       <Alert type="success" message={successMessage} />
       <Alert type="error" message={errors.server} />
 
-      <p className="text-xs text-gray-500 leading-relaxed">
+      <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
         Utilisez uniquement le lien du <strong>dernier</strong> e-mail reçu : chaque nouvelle demande
         invalide les liens précédents. Le lien expire après 1 heure.
       </p>
@@ -87,7 +87,7 @@ const ResetPasswordForm = ({ token: initialToken = '', onSwitchView }) => {
         {isLoading ? 'Réinitialisation...' : 'Réinitialiser'}
       </button>
 
-      <div className="text-center text-sm text-gray-600 pt-2">
+      <div className="text-center text-sm text-gray-600 dark:text-gray-300 pt-2">
         <button type="button" onClick={() => onSwitchView('login')} className="text-emerald-600 font-semibold hover:underline">
           Retour connexion
         </button>

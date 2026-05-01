@@ -79,7 +79,7 @@ const VerifyPinForm = ({ email: initialEmail = '', successMessage: initialMsg = 
         {isLoading ? 'Vérification...' : 'Valider le PIN'}
       </button>
 
-      <div className="text-center text-sm text-gray-600 pt-2">
+      <div className="text-center text-sm text-gray-600 dark:text-gray-300 pt-2">
         <p>
           Mauvais email ?{' '}
           <button type="button" onClick={() => onSwitchView('register')} className="text-emerald-600 font-semibold hover:underline">

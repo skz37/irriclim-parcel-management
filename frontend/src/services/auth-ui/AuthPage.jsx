@@ -79,7 +79,7 @@ const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 transition-colors duration-200">
       {/* Background décoratif */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-80 h-80 bg-gradient-to-br from-emerald-400/30 to-teal-400/30 rounded-full blur-3xl animate-pulse-slow" />
@@ -89,14 +89,14 @@ const AuthPage = () => {
       <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
         <div className="w-full max-w-md">
           {/* Carte principale */}
-          <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden">
+          <div className="bg-white dark:bg-slate-800/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 dark:border-slate-700 overflow-hidden">
             {/* En-tête gradient */}
             <div className="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 p-8 relative">
-              <Link to="/" className="absolute top-4 left-4 text-white/90 hover:text-white transition-colors flex items-center gap-1.5 text-sm font-medium bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full shadow-sm">
+              <Link to="/" className="absolute top-4 left-4 text-white/90 hover:text-white transition-colors flex items-center gap-1.5 text-sm font-medium bg-white dark:bg-slate-800/10 hover:bg-white dark:bg-slate-800/20 px-3 py-1.5 rounded-full shadow-sm">
                 <ArrowLeft size={16} /> Accueil
               </Link>
               <div className="flex items-center justify-center gap-4 mb-2 mt-4">
-                <div className="bg-white/20 backdrop-blur-sm p-3 rounded-xl">
+                <div className="bg-white dark:bg-slate-800/20 backdrop-blur-sm p-3 rounded-xl">
                   <Droplets className="text-white" size={32} />
                 </div>
                 <div>

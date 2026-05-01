@@ -77,7 +77,7 @@ const MeteoPage = () => {
   };
 
   return (
-    <div className="flex-1 p-4 md:p-8 relative overflow-y-auto h-screen w-full bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+    <div className="flex-1 p-4 md:p-8 relative overflow-y-auto h-screen w-full bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 transition-colors duration-200">
       
       {/* Decors de fond */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-30">
@@ -90,17 +90,17 @@ const MeteoPage = () => {
           <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600 mb-2">
             Météo & Climat
           </h1>
-          <p className="text-gray-600 text-lg">Données microclimatiques ultra-localisées pour vos parcelles</p>
+          <p className="text-gray-600 dark:text-gray-300 text-lg">Données microclimatiques ultra-localisées pour vos parcelles</p>
         </div>
 
         {/* Panneau de sélection */}
-        <div className="bg-white/80 backdrop-blur-xl rounded-2xl shadow-xl p-6 mb-8 border border-white/20 flex flex-col md:flex-row gap-4 items-end">
+        <div className="bg-white dark:bg-slate-800/80 backdrop-blur-xl rounded-2xl shadow-xl p-6 mb-8 border border-white/20 dark:border-slate-700 flex flex-col md:flex-row gap-4 items-end">
           <div className="flex-1 w-full">
-            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+            <label className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-2 flex items-center gap-2">
               <MapPin size={16}/> Sélectionner une parcelle (Géolocalisation)
             </label>
             <select 
-              className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+              className="w-full px-4 py-3.5 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
               value={selectedParcel}
               onChange={(e) => {
                 setSelectedParcel(e.target.value);
@@ -133,7 +133,7 @@ const MeteoPage = () => {
           <div className="space-y-8 animate-fade-in">
             {/* Résumé du jour J (Premier élément du forecast) */}
             <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-8 shadow-2xl text-white relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+              <div className="absolute top-0 right-0 w-64 h-64 bg-white dark:bg-slate-800 opacity-10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
               
               <div className="relative z-10 flex flex-col md:flex-row items-center justify-between">
                 <div>
@@ -148,17 +148,17 @@ const MeteoPage = () => {
                 </div>
 
                 <div className="flex gap-6 mt-6 md:mt-0">
-                  <div className="bg-white/20 backdrop-blur-md rounded-2xl p-4 text-center min-w-[120px]">
+                  <div className="bg-white dark:bg-slate-800/20 backdrop-blur-md rounded-2xl p-4 text-center min-w-[120px]">
                     <Droplets className="mx-auto mb-2 text-emerald-200" size={24}/>
                     <p className="text-3xl font-bold">{weatherData.forecast[0]?.precipitation} <span className="text-sm font-normal">mm</span></p>
                     <p className="text-xs text-emerald-200 font-semibold uppercase mt-1">Précipitations</p>
                   </div>
-                  <div className="bg-white/20 backdrop-blur-md rounded-2xl p-4 text-center min-w-[120px]">
+                  <div className="bg-white dark:bg-slate-800/20 backdrop-blur-md rounded-2xl p-4 text-center min-w-[120px]">
                     <Wind className="mx-auto mb-2 text-emerald-200" size={24}/>
                     <p className="text-3xl font-bold">{weatherData.forecast[0]?.windspeed_10m} <span className="text-sm font-normal">km/h</span></p>
                     <p className="text-xs text-emerald-200 font-semibold uppercase mt-1">Vent</p>
                   </div>
-                  <div className="bg-white/20 backdrop-blur-md rounded-2xl p-4 text-center min-w-[120px] hidden sm:block">
+                  <div className="bg-white dark:bg-slate-800/20 backdrop-blur-md rounded-2xl p-4 text-center min-w-[120px] hidden sm:block">
                     <Thermometer className="mx-auto mb-2 text-emerald-200" size={24}/>
                     <p className="text-3xl font-bold">{Number(weatherData.forecast[0]?.relativehumidity_2m || 0).toFixed(2)}<span className="text-sm font-normal">%</span></p>
                     <p className="text-xs text-emerald-200 font-semibold uppercase mt-1">Humidité</p>
@@ -169,24 +169,24 @@ const MeteoPage = () => {
 
             {/* Liste des 15 prochains jours */}
             <div>
-              <h3 className="text-2xl font-black text-gray-800 mb-4 flex items-center gap-2">
+              <h3 className="text-2xl font-black text-gray-800 dark:text-gray-100 mb-4 flex items-center gap-2">
                 <CalendarDays className="text-emerald-600"/> Prévisions à 15 jours
               </h3>
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-4">
                 {weatherData.forecast.slice(1).map((day, idx) => (
-                  <div key={idx} className="bg-white/80 backdrop-blur-xl rounded-2xl p-4 border border-emerald-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all text-center group">
-                    <p className="text-sm font-bold text-gray-500 mb-2">
+                  <div key={idx} className="bg-white dark:bg-slate-800/80 backdrop-blur-xl rounded-2xl p-4 border border-emerald-100 dark:border-slate-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all text-center group">
+                    <p className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-2">
                       {new Date(day.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
                     </p>
                     <div className="flex justify-center mb-3">
                       {getWeatherIcon(day.precipitation, 0)}
                     </div>
-                    <p className="text-2xl font-black text-gray-800 mb-1">{day.temperature_2m}°</p>
+                    <p className="text-2xl font-black text-gray-800 dark:text-gray-100 mb-1">{day.temperature_2m}°</p>
                     <div className="bg-emerald-50 rounded-lg p-2 mt-2">
                       <p className="text-xs font-semibold text-emerald-700 flex items-center justify-center gap-1">
                         <Droplets size={12}/> {day.precipitation} mm
                       </p>
-                      <p className="text-[10px] text-gray-500 mt-0.5">ET0: {day.evapotranspiration} mm</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">ET0: {day.evapotranspiration} mm</p>
                     </div>
                   </div>
                 ))}
